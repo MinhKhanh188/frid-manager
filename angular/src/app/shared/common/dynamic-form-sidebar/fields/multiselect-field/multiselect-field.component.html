@@ -1,0 +1,35 @@
+<div class="mb-3">
+  <label [for]="field.key" class="form-label">
+    {{ getFieldLabel() }}
+    <span *ngIf="isRequired()" class="text-error">*</span>
+  </label>
+
+  <p-multiSelect
+    [inputId]="field.key"
+    [name]="field.key"
+    [options]="field.options || []"
+    [placeholder]="getPlaceholder()"
+    [required]="isRequired()"
+    [disabled]="field.disabled || saving"
+    [(ngModel)]="internalValue"
+    (ngModelChange)="onValueChange($event)"
+    optionLabel="label"
+    optionValue="value"
+    [showClear]="field.multiSelectConfig?.showClear !== false"
+    [filter]="field.multiSelectConfig?.filter !== false"
+    [display]="field.multiSelectConfig?.display || 'comma'"
+    [maxSelectedLabels]="field.multiSelectConfig?.maxSelectedLabels || 3"
+    styleClass="w-100"
+    appendTo="body"
+    #fieldControl="ngModel"
+  >
+  </p-multiSelect>
+
+  <p *ngIf="field.description" class="text-muted">
+    {{ getDescription() }}
+  </p>
+
+  <p *ngIf="getError()" class="text-danger">
+    {{ getError() }}
+  </p>
+</div>

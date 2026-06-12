@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+**/.angular
+**/bin
+**/obj
+**/.vs
+**/.vscode
+**/.idea
+**/*.user
+.git
+.gitignore
+**/*.log
+**/npm-debug.log
+**/yarn-error.log

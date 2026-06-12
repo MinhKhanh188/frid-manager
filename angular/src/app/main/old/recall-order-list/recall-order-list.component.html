@@ -1,0 +1,119 @@
+<div [@routerTransition]>
+    <sub-header [title]="'RecallManagement' | localize"></sub-header>
+
+    <div [class]="containerClass">
+        <div class="row">
+            <div class="col-lg-3 col-md-4 col-sm-12">
+                <div class="card card-border border bg-light">
+                    <div class="card-body">
+                        <div class="my-5 mt-0">
+                            <label class="form-label">{{ "Agency" | localize }}</label>
+                            <select class="form-control" [(ngModel)]="selectedAgencyId">
+                                <option [ngValue]="undefined">{{ "SelectAgency" | localize }}</option>
+                                <option *ngFor="let a of agencies" [ngValue]="a.value">{{ a.label }}</option>
+                            </select>
+                        </div>
+                        <div class="text-center d-inline-block mt-2 w-100">
+                            <button class="btn btn-sm btn-primary h45 w-100" type="button" (click)="searchOrders()" [disabled]="!selectedAgencyId">
+                                <i class="flaticon-search-1"></i> {{ "Search" | localize }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-9 col-md-8 col-sm-12">
+                <div class="card card-custom gutter-b mb-5">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <h6 class="fw-bolder text-dark">{{ "DistributionOrders" | localize }}</h6>
+                        </div>
+                        <div class="row align-items-center">
+                            <div class="col-12">
+                                <common-table #ordersTable [options]="ordersTableOptions"></common-table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div *ngIf="selectedOrderId" class="card card-custom gutter-b">
+                    <div class="card-body">
+                        <div class="mb-4 d-flex align-items-center justify-content-between">
+                            <h6 class="fw-bolder text-dark mb-0">
+                                {{ "CardsInOrder" | localize }}: <span class="text-primary">{{ selectedOrderCode }}</span>
+                            </h6>
+                        </div>
+
+                        <div class="row mb-5 align-items-end bg-light p-3 rounded mx-0">
+                            <div class="col-md-4">
+                                <div class="form-group mb-0">
+                                    <label class="form-label">{{ "Serial" | localize }}</label>
+                                    <input class="form-control" [(ngModel)]="filterSerial" placeholder="{{ 'SearchBySerial' | localize }}" />
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group mb-0">
+                                    <label class="form-label">{{ "EtagNumber" | localize }}</label>
+                                    <input class="form-control" [(ngModel)]="filterEtag" placeholder="{{ 'SearchByEtag' | localize }}" />
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <div class="d-flex gap-2 justify-content-end">
+                                    <button class="btn btn-sm btn-primary h45" type="button" (click)="searchCards()">
+                                        <i class="flaticon-search-1"></i> {{ "Search" | localize }}
+                                    </button>
+                                    <button class="btn btn-sm btn-outline btn-custom btn-active-primary h45" type="button" (click)="selectAllCards()">
+                                        {{ allCardsOnPageSelected ? ("DeselectAll" | localize) : ("SelectAll" | localize) }}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row align-items-center mb-5">
+                            <div class="col-12">
+                                <common-table #cardsTable [options]="cardsTableOptions"></common-table>
+                            </div>
+                        </div>
+
+                        <div class="row align-items-end bg-light p-3 rounded mx-0">
+                            <div class="col-md-8">
+                                <div class="form-group mb-0">
+                                    <label class="form-label">{{ "Note" | localize }}</label>
+                                    <input class="form-control" [(ngModel)]="recallNote" placeholder="{{ 'Note' | localize }}" />
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <button class="btn btn-sm btn-danger h45 w-100" type="button" [disabled]="selectedCount === 0" (click)="openRecallModal()">
+                                    <i class="fa fa-undo me-1"></i>{{ "RecallSelected" | localize }} ({{ selectedCount }})
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="recallConfirmModal" role="dialog" aria-hidden="true" style="z-index: 1060;">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold">{{ "ConfirmRecall" | localize }}</h5>
+            </div>
+            <div class="modal-body">
+                <p>{{ "ConfirmRecallMessage" | localize }} <strong>{{ selectedCount }}</strong> {{ "Cards" | localize }}?</p>
+                <p *ngIf="confirmCountdown > 0" class="text-muted small">
+                    {{ "PleaseWait" | localize }} {{ confirmCountdown }}s...
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" (click)="closeRecallModal()">{{ "Cancel" | localize }}</button>
+                <button class="btn btn-danger" type="button" [disabled]="confirmCountdown > 0" (click)="confirmRecall()">
+                    {{ "Confirm" | localize }}
+                    <span *ngIf="confirmCountdown > 0">({{ confirmCountdown }}s)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

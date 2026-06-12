@@ -1,0 +1,59 @@
+<div class="time-filter">
+
+  <p-dropdown
+    [options]="timeTypes"
+    [(ngModel)]="selectedTimeType"
+    optionLabel="label"
+    optionValue="value"
+    placeholder="{{'ChooseTimeType' | localize}}">
+  </p-dropdown>
+
+  <!-- Ngày -->
+  <div *ngIf="selectedTimeType === 'day'" class="input-group">
+    <p-calendar [(ngModel)]="selectedDate" dateFormat="dd/mm/yy" placeholder="{{'ChooseDate' | localize}}" (onSelect)="sendTimeToParent()"></p-calendar>
+    <span class="input-group-text ps-3"><i class="fa fa-calendar fs-5"></i></span>
+  </div>
+
+  <!-- Tuần -->
+  <div *ngIf="selectedTimeType === 'week'" class="input-group gap-3">
+    <p-dropdown
+      [options]="monthYearOptions"
+      [(ngModel)]="selectedMonthYearForWeek"
+      optionLabel="label"
+      optionValue="value"
+      (ngModelChange)="onMonthYearChange($event)"
+      placeholder="{{l('SelectMonthYear')}}">
+    </p-dropdown>
+
+    <p-dropdown
+      [options]="weekOptions"
+      [(ngModel)]="selectedWeek"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="ChooseWeek | localize"
+      (onChange)="sendTimeToParent()"
+      >
+    </p-dropdown>
+  </div>
+
+  <!-- Tháng & Năm -->
+  <div *ngIf="selectedTimeType === 'monthYear'" class="input-group">
+    <p-calendar [(ngModel)]="selectedMonthYear"
+                view="month" dateFormat="mm/yy"
+                [monthNavigator]="true" [yearNavigator]="true" yearRange="2000:2030"
+                placeholder="{{l('ChooseMonthYear') | localize}}" (onSelect)="sendTimeToParent()">
+    </p-calendar>
+    <span class="input-group-text ps-3"><i class="fa fa-calendar fs-5"></i></span>
+
+  </div>
+
+  <!-- Tùy chỉnh -->
+  <div *ngIf="selectedTimeType === 'custom'" class="input-group">
+    <p-calendar [(ngModel)]="selectedRange" selectionMode="range" dateFormat="dd/mm/yy" placeholder="{{l('ChooseTimeRange') | localize}}" 
+    (onSelect)="sendTimeToParent()"
+    ></p-calendar>
+    <span class="input-group-text ps-3"><i class="fa fa-calendar fs-5"></i></span>
+
+  </div>
+
+</div>

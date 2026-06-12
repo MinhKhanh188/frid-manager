@@ -1,0 +1,22 @@
+<div [class]="containerClass" class="mb-5">
+  <div class="gutter-b">
+    <div class="fs-6">
+      <p-tabView (onChange)="changeTab($event)" class="tabview-category">
+        <p-tabPanel *ngFor="let tab of tabs" >
+          <ng-container *ngIf="!tab.hide?.(tab) || false">
+            <ng-template pTemplate="header">
+              <span [attr.data-key]="tab.Description">
+                <i *ngIf="tab.icon" class="{{ tab.icon }} me-2"></i>{{ l(tab.Description) }}
+              </span>
+            </ng-template>
+          </ng-container>
+          
+        </p-tabPanel>
+      </p-tabView>
+    </div>
+
+    <div>
+      <ng-template #tabContainer></ng-template>
+    </div>
+  </div>
+</div>

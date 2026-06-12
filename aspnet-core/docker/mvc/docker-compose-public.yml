@@ -1,0 +1,21 @@
+﻿version: '3.7'
+
+services:
+  
+  its.web.public:
+    image: ${DOCKER_REGISTRY-}itswebpublic
+    container_name: itswebpublic_container
+    build:
+      context: ../../
+      dockerfile: src/ITS.Web.Public/Dockerfile
+    environment:
+      - ConnectionStrings__Default=Server=mssqlDb;Database=ITSDb;User=sa;Password=Super_Encrypted_Passw0rd!
+    ports:
+      - "44303:443"
+    networks:
+      - its
+
+networks:
+  its:
+    external:
+      name: its

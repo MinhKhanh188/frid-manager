@@ -1,0 +1,21 @@
+<p-tree
+  [value]="datas"
+  selectionMode="checkbox"
+  [(selection)]="selectedNodes"
+  [virtualScroll]="true"
+  [scrollHeight]="scrollHeight + 'px'"
+  [virtualScrollItemSize]="24"
+>
+  <ng-template let-node pTemplate="default">
+    <!-- Nếu là node màu -->
+    <div *ngIf="isColorNode(node); else normalNode" class="color-node-wrapper" (click)="toggleSelection(node)">
+      <div class="color-box" [ngStyle]="{ 'background-color': node.label }" [class.selected]="isSelected(node)"></div>
+      <span class="color-label">{{ node.label }}</span>
+    </div>
+
+    <!-- Nếu node thường thì để PrimeNG hiển thị checkbox mặc định -->
+    <ng-template #normalNode>
+      <span>{{ node.label }}</span>
+    </ng-template>
+  </ng-template>
+</p-tree>

@@ -1,0 +1,14 @@
+<p-fileUpload
+    #fileUploader
+    mode="basic"
+    (onSelect)="onFileChange($event)"
+    [multiple]="multiple"
+    [accept]="acceptedTypes"
+    [showCancelButton]="false"
+    [showUploadButton]="false"
+    class="file-upload"
+    id="file-upload"
+    chooseLabel="{{ l('ChooseUploadFile') }}"
+    chooseIcon="fa-solid fa-upload"
+    [auto]="true"
+></p-fileUpload>

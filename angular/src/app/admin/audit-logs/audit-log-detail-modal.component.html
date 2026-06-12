@@ -1,0 +1,131 @@
+﻿<p-sidebar [(visible)]="active" position="right" (onHide)="close()" styleClass="p-sidebar-lg detail-construction" [showCloseIcon]="false">
+    <ng-template pTemplate="header">
+      <div class="d-flex justify-content-between align-items-center w-100 p-2">
+        <h4 class="modal-title">
+          <span *ngIf="auditLog.userId">{{ 'AuditLogDetail' | localize }}</span>
+        </h4>
+        <div class="d-flex">
+          <button type="button" [tooltip]="l('Close')" class="btn-close" (click)="close()" aria-label="Close"></button>
+        </div>
+      </div>
+    </ng-template>
+  
+    <ng-template pTemplate="content">
+      <div class="detail-construction-content">
+        <div class="Detail-description-info Detail-content-info px-4 my-2">
+          <h5 class="mt-5">
+            {{ 'UserInformations' | localize }}
+          </h5>
+          <div class="description-row">
+            <div class="description-title">
+              {{ l('UserName') }}
+            </div>
+            <div class="description-content">
+              <span>{{ auditLog.userName }}</span>
+            </div>
+          </div>
+          <div class="description-row">
+            <div class="description-title">
+              {{ l('IpAddress') }}
+            </div>
+            <div class="description-content">
+              <span>{{ auditLog.clientIpAddress }}</span>
+            </div>
+          </div>
+          <div class="description-row">
+            <div class="description-title">
+              {{ l('Client') }}
+            </div>
+            <div class="description-content">
+              <span>{{ auditLog.clientName }}</span>
+            </div>
+          </div>
+          <div class="description-row">
+            <div class="description-title">
+              {{ l('Browser') }}
+            </div>
+            <div class="description-content">
+              <span>{{ auditLog.browserInfo }}</span>
+            </div>
+          </div>
+          <div class="description-row" *ngIf="auditLog.impersonatorUserId">
+            <div class="description-title"></div>
+            <div class="description-content text-warning">
+              <span>{{ 'AuditLogImpersonatedOperationInfo' | localize }}</span>
+            </div>
+          </div>
+          <h5 class="mt-5">
+            {{ 'ActionInformations' | localize }}
+          </h5>
+          <div class="description-row">
+            <div class="description-title">
+              {{ l('Service') }}
+            </div>
+            <div class="description-content">
+              <span>{{ l(auditLog.serviceName.replace('AppService', '')) }}</span>
+            </div>
+          </div>
+          <div class="description-row">
+            <div class="description-title">
+              {{ l('Action') }}
+            </div>
+            <div class="description-content">
+              <span>{{ auditLog.methodName }}</span>
+            </div>
+          </div>
+          <div class="description-row">
+            <div class="description-title">
+              {{ l('Time') }}
+            </div>
+            <div class="description-content">
+              <span>{{ getExecutionTime() }}</span>
+            </div>
+          </div>
+  
+          <div class="description-row">
+            <div class="description-title">
+              {{ l('Duration') }}
+            </div>
+            <div class="description-content">
+              <span>{{ getDurationAsMs() }}</span>
+            </div>
+          </div>
+  
+          <div class="description-row">
+            <div class="description-title">
+              {{ l('Parameters') }}
+            </div>
+            <div class="description-content">
+              <div class="alert alert-warning">
+                <pre lang="js">{{ getFormattedParameters() }}</pre>
+              </div>
+            </div>
+          </div>
+  
+          <h5 class="mt-5">{{ 'CustomData' | localize }}</h5>
+  
+          <div class="description-row">
+            <div class="description-title">
+              {{ l('None') }}
+            </div>
+            <div class="description-content">
+              <div *ngIf="auditLog.customData" class="alert alert-warning">
+                <pre>{{ auditLog.customData }}</pre>
+              </div>
+            </div>
+          </div>
+  
+          <h5 class="mt-5">{{ 'ErrorState' | localize }}</h5>
+  
+          <label *ngIf="!auditLog.exception">
+            <i class="fa fa-check-circle text-success"></i>
+            {{ 'Success' | localize }}
+          </label>
+          <div *ngIf="auditLog.exception" class="alert alert-warning">
+            <pre>{{ auditLog.exception }}</pre>
+          </div>
+        </div>
+      </div>
+    </ng-template>
+  </p-sidebar>
+  

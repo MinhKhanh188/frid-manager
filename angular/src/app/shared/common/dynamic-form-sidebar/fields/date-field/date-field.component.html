@@ -1,0 +1,41 @@
+<div class="mb-3">
+  <label [for]="field.key" class="form-label">
+    {{ getFieldLabel() }}
+    <span *ngIf="isRequired()" class="text-danger">*</span>
+  </label>
+
+  <div class="input-group">
+    <p-calendar
+      class="w-100"
+      [inputId]="field.key"
+      [name]="field.key"
+      [placeholder]="getPlaceholder()"
+      [required]="isRequired()"
+      [disabled]="field.disabled || saving"
+      [(ngModel)]="internalValue"
+      (ngModelChange)="onValueChange($event)"
+      dateFormat="dd/mm/yy"
+      [showTime]="false"
+      [hourFormat]="24"
+      dataType="string"
+      [monthNavigator]="true"
+      [yearNavigator]="true"
+      [showSeconds]="false"
+      [maxDate]="field.validation?.maxDate"
+      [minDate]="field.validation?.minDate"
+      appCalendarInput
+      appendTo="body"
+      #fieldControl="ngModel"
+    >
+    </p-calendar>
+    <span class="input-group-text ps-3"><i class="fa fa-calendar fs-5"></i></span>
+  </div>
+
+  <p *ngIf="field.description" class="text-muted">
+    {{ getDescription() }}
+  </p>
+
+  <p *ngIf="getError()" class="text-danger">
+    {{ getError() }}
+  </p>
+</div>

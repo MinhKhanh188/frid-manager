@@ -1,0 +1,134 @@
+﻿<!--begin::Menu- wrapper-->
+<div
+  class="btn btn-icon btn-custom btn-icon-muted btn-active-light btn-active-color-primary w-35px h-35px position-relative"
+  data-kt-menu-trigger="{default: 'click'}" data-kt-menu-attach="parent" data-kt-menu-placement="bottom-end"
+  id="kt_menu_item_wow">
+  <span *ngIf="unreadNotificationCount"
+    class="bullet bullet-dot bg-danger h-6px w-6px position-absolute translate-middle animation-blink"
+    style="top: 30%; left: 70%; z-index: 1"></span>
+  <i class="ki-duotone ki-notification-status fs-2">
+    <span class="path1"></span>
+    <span class="path2"></span>
+    <span class="path3"></span>
+    <span class="path4"></span>
+  </i>
+</div>
+<!--begin::Menu-->
+<div class="menu menu-sub menu-sub-dropdown menu-column w-450px w-lg-475px" data-kt-menu="true"
+  id="kt_menu_notifications">
+  <!--begin::Heading-->
+  <div class="d-flex flex-column bgi-no-repeat rounded-top"
+    style="background-image: url('assets/media/misc/menu-header-bg.jpg'); background-size: cover">
+    <!--begin::Title-->
+    <h3 class="text-white fw-semibold px-9 my-5">
+      {{ 'Notifications' | localize }}
+      <span class="fs-8 opacity-75 ps-3">{{ unreadNotificationCount }} {{ 'New' | localize }}</span>
+    </h3>
+    <!--end::Title-->
+  </div>
+  <!-- Tab Heading -->
+  <p-tabView>
+    <p-tabPanel header="{{'MEFOBASE.MEFOBASE.Event' | localize}}">
+      <perfect-scrollbar>
+        <div class="scroll p-5" data-scroll="true" data-height="300" data-mobile-height="200"
+          style="height: 300px; overflow: hidden">
+          <div *ngFor="let notification of notificationsEvents"
+            class="d-flex align-items-sm-center mb-7 user-notification-item-clickable user-notification-item-unread"
+            (click)="gotoUrl(notification.url)" [ngClass]="{
+              'user-notification-item-clickable': notification.url,
+              'user-notification-item-unread': notification.isUnread
+            }">
+            <div class="me-5">
+              <span class="symbol-label">
+                <img *ngIf="notification.imgBase64String" [src]="notification.imgBase64String"  style="width: 100px; height: 70px;" />
+                <img *ngIf="!notification.imgBase64String" src="/assets/common/images/default-camera.png" style="width: 100px; height: 50px;" />
+              </span>
+            </div>
+            <div class="d-flex align-items-center flex-row-fluid flex-wrap">
+              <div class="me-2" style="flex: 100%">
+                <a class="text-danger fs-6 fw-bolder" [ngClass]="{ 'text-muted': !notification.isUnread }">
+                  {{ notification.eventInfo.name }}
+                </a>
+              </div>
+              <span class="d-block fs-7" [ngClass]="{ 'text-muted': !notification.isUnread }">
+                {{ notification.eventInfo.detectionTime | luxonFromNow }}
+              </span>
+              <div class="me-2" style="flex: 100%" [ngClass]="{ 'text-muted': !notification.isUnread }">
+                <span class="d-block fs-7">
+                    {{ notification.areaName }} - {{ notification.deviceName }}
+                </span>
+            </div>
+              <span *ngIf="notification.isUnread"
+                class="btn btn-link-success text-success set-notification-as-read fs-7 py-0 my-0 set-notification-as-read"
+                (click)="setNotificationAsRead(notification); $event.preventDefault(); $event.stopPropagation()">
+                {{ 'SetAsRead' | localize }}
+              </span>
+            </div>
+          </div>
+
+          <span *ngIf="!notificationsEvents.length" class="notification-empty-text text-center p-5">
+            {{ 'ThereAreNoNotifications' | localize }}
+          </span>
+        </div>
+      </perfect-scrollbar>
+      <div class="m-5 d-flex" style="align-items: stretch; justify-content: space-between" *ngIf="notificationsEvents.length">
+        <a class="btn btn-bg-light btn-active-secondary"
+          (click)="setAllNotificationsAsRead(); $event.preventDefault(); $event.stopPropagation()"
+          id="setAllNotificationsAsReadLink" *ngIf="unreadNotificationCount">
+          {{ 'SetAllAsRead' | localize }}
+        </a>
+
+        <a class="btn btn-bg-light btn-active-secondary" routerLink="notificationsEvents"
+          [class.col-md-6]="unreadNotificationCount" [class.col-md-12]="!unreadNotificationCount" style="flex: 1">
+          {{ 'SeeAllNotifications' | localize }}
+        </a>
+        <a (click)="openNotificationSettingsModal()" class="btn btn-icon btn-secondary"><i
+            class="ki-duotone ki-setting-4"></i></a>
+      </div>
+    </p-tabPanel>
+
+    <!-- <p-tabPanel header="{{'Device' | localize}}">
+      <perfect-scrollbar>
+        <div class="scroll p-5" data-scroll="true" data-height="300" data-mobile-height="200"
+          style="height: 300px; overflow: hidden">
+          <div *ngFor="let notification of notificationsDevice"
+            class="d-flex align-items-sm-center mb-7 user-notification-item-clickable user-notification-item-unread">
+            <div class="symbol symbol-50px me-5">
+              <span class="symbol-label">
+                <i class="fa-exclamation-triangle fas icon-lg text-warning"></i>
+              </span>
+            </div>
+            <div class="d-flex align-items-center flex-row-fluid flex-wrap">
+              <div class="me-2" style="flex: 100%">
+                <a class="text-primary fs-6 fw-bolder" [ngClass]="{ 'text-muted': !notification.isUnread }">
+                  {{ translateNoti(notification.deviceErrorLog.content) }}
+                </a>
+              </div>
+              <span class="text-secondary fw-bold d-block fs-7">
+                {{ notification.deviceErrorLog.dateTime | luxonFromNow }}
+              </span>
+              <span *ngIf="notification.isUnread"
+                class="btn btn-link-success text-success set-notification-as-read fs-7 py-0 my-0 set-notification-as-read"
+                (click)="setNotificationAsRead(notification); $event.preventDefault(); $event.stopPropagation()">
+                {{ 'SetAsRead' | localize }}
+              </span>
+            </div>
+          </div>
+
+          <span *ngIf="!notifications.length" class="notification-empty-text text-center p-5">
+            {{ 'ThereAreNoNotifications' | localize }}
+          </span>
+        </div>
+      </perfect-scrollbar>
+      <div class="m-5 d-flex" style="align-items: stretch; justify-content: space-between" *ngIf="notifications.length">
+        <a class="btn btn-bg-light btn-active-secondary" routerLink="device-error-notifications"
+          [class.col-md-6]="unreadNotificationCount" [class.col-md-12]="!unreadNotificationCount" style="flex: 1">
+          {{ 'SeeAllNotifications' | localize }}
+        </a>
+      </div>
+    </p-tabPanel> -->
+  </p-tabView>
+
+</div>
+<!--end::Menu-->
+<!--end::Menu wrapper-->

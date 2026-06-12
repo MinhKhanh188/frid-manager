@@ -1,0 +1,14 @@
+{
+  "/XProtectMobile": {
+    "target": "http://10.8.64.36:8081",
+    "secure": false,
+    "changeOrigin": true,
+    "ws": true,
+    "logLevel": "debug",
+    "proxyTimeout": 120000,
+    "timeout": 120000,
+    "xfwd": true,
+    "cookieDomainRewrite": "localhost",
+    "cookiePathRewrite": "/"
+  }
+}

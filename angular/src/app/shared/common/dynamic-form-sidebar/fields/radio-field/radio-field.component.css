@@ -1,0 +1,41 @@
+/* Radio Field Component Styles */
+:host {
+    display: block;
+    width: 100%;
+}
+
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: var(--text-color);
+    display: block;
+}
+
+.text-error {
+    color: #dc3545;
+}
+
+.text-danger {
+    color: #dc3545;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+.radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+:host ::ng-deep .p-radiobutton {
+    margin-right: 0.5rem;
+}
+
+:host ::ng-deep .p-radiobutton.ng-invalid.ng-touched .p-radiobutton-box {
+    border-color: #dc3545;
+}
+
+:host ::ng-deep .p-radiobutton-label {
+    margin-left: 0.5rem;
+    cursor: pointer;
+}

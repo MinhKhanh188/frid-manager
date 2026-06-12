@@ -1,0 +1,15 @@
+
+.time-filter {
+    display: flex;
+    gap: 1rem;
+  
+    .filter-group {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+  
+    p-dropdown, p-calendar {
+      min-width: 200px;
+    }
+  }

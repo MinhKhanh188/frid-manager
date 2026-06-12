@@ -1,0 +1,65 @@
+<div [@routerTransition] id="card-lookup-container" class="d-flex flex-column flex-column-fluid">
+    <sub-header [title]="'CardLookupWarehouse' | localize"></sub-header>
+
+    <div class="content d-flex flex-column flex-column-fluid">
+        <div class="card card-custom shadow-sm margin-bottom-20">
+            <div class="card-body">
+                <div class="row w-100 g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label for="lookup-serial-field" class="form-label">{{ 'Số Serial' | localize }}</label>
+                        <input id="lookup-serial-field" type="text" class="form-control" [(ngModel)]="serialFilter" (keyup.enter)="onSearch()" [placeholder]="'Nhập serial...' | localize">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="lookup-etag-field" class="form-label">{{ 'Số ETag' | localize }}</label>
+                        <input id="lookup-etag-field" type="text" class="form-control" [(ngModel)]="etagFilter" (keyup.enter)="onSearch()" [placeholder]="'Nhập ETag...' | localize">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="lookup-org-field" class="form-label">{{ 'Vị trí kho/Đại lý' | localize }}</label>
+                        <select id="lookup-org-field" class="form-select" [(ngModel)]="orgCodeFilter" (change)="onSearch()">
+                            <option [value]="undefined">{{ '-- Tất cả vị trí --' | localize }}</option>
+                            <option *ngFor="let org of organizations" [value]="org.orgCode">
+                                {{ org.orgCode }} - {{ org.orgName }}
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex justify-content-between UI-action-container">
+                        <button id="lookup-toggle-filter-btn" class="btn btn-link px-0" (click)="advancedFiltersCollapsed = !advancedFiltersCollapsed">
+                            {{ (advancedFiltersCollapsed ? 'Hiện bộ lọc nâng cao' : 'Ẩn bộ lọc nâng cao') | localize }}
+                        </button>
+                        <div>
+                            <button id="lookup-submit-btn" class="btn btn-primary me-2" (click)="onSearch()">{{ 'Tìm kiếm' | localize }}</button>
+                            <button id="lookup-clear-btn" class="btn btn-light" (click)="onReset()">{{ 'Đặt lại' | localize }}</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row w-100 g-3 align-items-end margin-top-10" [hidden]="advancedFiltersCollapsed">
+                    <div class="col-md-3">
+                        <label for="lookup-status-field" class="form-label">{{ 'Trạng thái thẻ' | localize }}</label>
+                        <select id="lookup-status-field" class="form-select" [(ngModel)]="stockStatusFilter" (change)="onSearch()">
+                            <option [value]="undefined">{{ '-- Tất cả trạng thái --' | localize }}</option>
+                            <option [value]="0">{{ 'Kiểm duyệt' | localize }}</option>
+                            <option [value]="1">{{ 'Tồn kho' | localize }}</option>
+                            <option [value]="2">{{ 'Khóa' | localize }}</option>
+                            <option [value]="3">{{ 'Đã cấp' | localize }}</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="lookup-start-date" class="form-label">{{ 'Từ ngày nhập' | localize }}</label>
+                        <input id="lookup-start-date" type="date" class="form-control" [(ngModel)]="fromDateStr" (change)="onSearch()">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="lookup-end-date" class="form-label">{{ 'Đến ngày nhập' | localize }}</label>
+                        <input id="lookup-end-date" type="date" class="form-control" [(ngModel)]="toDateStr" (change)="onSearch()">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="card-lookup-grid-card" class="card card-custom shadow-sm flex-grow-1">
+            <div id="card-lookup-grid-body" class="card-body pt-0">
+                <common-table #cardLookupTable [options]="tableOptions"></common-table>
+            </div>
+        </div>
+    </div>
+</div>

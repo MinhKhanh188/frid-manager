@@ -1,0 +1,12 @@
+<div class="custom-toast" *ngIf="customData?.title">
+  <img *ngIf="customData?.imageUrl"
+       [src]="customData.imageUrl"
+       alt="toast-icon"
+       class="toast-image" />
+  <div class="toast-content">
+
+    <div class="toast-time">{{ customData?.time }}</div>
+    <div class="toast-title">{{ customData?.title }}</div>
+    <div class="toast-message">{{ customData?.message }}</div>
+  </div>
+</div>

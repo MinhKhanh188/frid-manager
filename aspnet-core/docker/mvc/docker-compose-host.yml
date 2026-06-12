@@ -1,0 +1,22 @@
+﻿version: '3.7'
+
+services:      
+
+  its.web.host:
+    image: ${DOCKER_REGISTRY-}itswebhost
+    container_name: itswebhost_container
+    build:
+      context: ../../
+      dockerfile: src/ITS.Web.Host/Dockerfile
+    environment:
+      - ConnectionStrings__Default=Server=mssqlDb;Database=ITSDb;User=sa;Password=Super_Encrypted_Passw0rd!
+      - Abp__RedisCache__ConnectionString=localhost:6379
+    ports:
+      - "44301:443"
+    networks:
+      - its
+
+networks:
+  its:
+    external:
+      name: its

@@ -1,0 +1,245 @@
+<!--<Primeng-TurboTable-Start>-->
+<div class="primeng-datatable-container" [busyIf]="primengTableHelper.isLoading">
+  <p-table
+    #dataTable
+    sortMode="single"
+    [sortField]="options?.defaultSort?.field"
+    [sortOrder]="options?.defaultSort?.order ?? 1"
+    (onLazyLoad)="loadData($event)"
+    [value]="primengTableHelper.records"
+    rows="{{ primengTableHelper.defaultRecordsCountPerPage }}"
+    [paginator]="false"
+    [lazy]="true"
+    scrollable="true"
+    ScrollWidth="100%"
+    [tableStyle]="{ 'min-width': '50rem' }"
+    resizableColumns="primengTableHelper.resizableColumns"
+    [scrollHeight]="tableHeight"
+    [(selection)]="selectedItems"
+    [selectionMode]="options?.selectionMode || 'multiple'"
+    [dataKey]="options?.dataKey || 'id'"
+    (selectionChange)="onSelectionChange($event)"
+    (onRowSelect)="onRowSelect($event)"
+    (onRowUnselect)="onRowUnselect($event)"
+    (onHeaderCheckboxToggle)="onHeaderCheckboxToggle($event)"
+  >
+    <ng-template pTemplate="header">
+      <ng-container *ngIf="templates['header']; else defaultHeader">
+        <ng-container [ngTemplateOutlet]="templates['header']"></ng-container>
+      </ng-container>
+    </ng-template>
+
+    <ng-template #defaultHeader>
+      <tr>
+        <th pFrozenColumn alignFrozen="left" *ngIf="options?.enableSelection" class="min-w-30px radiobutton-bgc">
+          <p-tableHeaderCheckbox *ngIf="options?.selectionMode !== 'single'" />
+        </th>
+        <th *ngIf="!options?.disableTickyMode && !options?.hideSttColumn && options?.enableSelection" class="w-80px center stt-col">
+          {{ 'No.' | localize }}
+        </th>
+        <th
+          *ngIf="!options?.disableTickyMode && !options?.hideSttColumn && !options?.enableSelection"
+          class="w-80px center stt-col"
+          pFrozenColumn
+          alignFrozen="left"
+        >
+          {{ 'No.' | localize }}
+        </th>
+        <th *ngIf="options?.disableTickyMode && !options?.hideSttColumn" class="w-80px center stt-col">{{ 'No.' | localize }}</th>
+        <ng-container *ngFor="let col of options?.mainColumns">
+          <th
+            *ngIf="!col.hide?.() || false"
+            [class]="(col.customClassHeader?.() || '') + ' text-start fw-bold center' + (col.width ? '' : (col.type == tableColumnType.DateTime ? ' min-w-200px' : ' min-w-150px'))"
+            [style.min-width]="col.width ? col.width : null"
+            [pSortableColumn]="col.allowSort || col.allowSort == null ? (col.sortField ? col.sortField : col.valueRef()) : null"
+          >
+            {{ col.title() | localize }}
+            <p-sortIcon *ngIf="col.allowSort || col.allowSort == null" [field]="col.sortField ? col.sortField : col.valueRef()" />
+          </th>
+        </ng-container>
+
+        <th alignFrozen="right" pFrozenColumn *ngIf="hasAnyVisibleAction()"></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-row let-i="rowIndex" let-rowIndex="rowIndex">
+      <tr>
+        <td pFrozenColumn alignFrozen="left" *ngIf="options?.enableSelection" class="center min-w-30px">
+          <ng-container *ngIf="!options?.customSelectionFilter || options.customSelectionFilter(row)">
+            <p-tableRadioButton *ngIf="options?.selectionMode === 'single'" [value]="row" />
+            <p-tableCheckbox *ngIf="options?.selectionMode !== 'single'" [value]="row" />
+          </ng-container>
+        </td>
+
+        <td
+          *ngIf="!options?.disableTickyMode && !options?.hideSttColumn && options?.enableSelection"
+          class="center dropdown-action w-80px {{options?.customSttClass?.(row, rowIndex)}}"
+          [ngClass]="{ 'dropdown-action-even': rowIndex % 2 !== 0 }"
+        >
+          {{ paginator.getPage() * paginator.rows + i + 1 }}
+        </td>
+        <td
+          *ngIf="!options?.disableTickyMode && !options?.hideSttColumn && !options?.enableSelection"
+          class="center dropdown-action w-80px {{options?.customSttClass?.(row, rowIndex)}}"
+          pFrozenColumn
+          alignFrozen="left"
+          [ngClass]="{ 'dropdown-action-even': rowIndex % 2 !== 0 }"
+        >
+          {{ paginator.getPage() * paginator.rows + i + 1 }}
+        </td>
+        <td
+          *ngIf="options?.disableTickyMode && !options?.hideSttColumn"
+          class="center dropdown-action w-80px {{options?.customSttClass?.(row, rowIndex)}}"
+          [ngClass]="{ 'dropdown-action-even': rowIndex % 2 !== 0 }"
+        >
+          {{ paginator.getPage() * paginator.rows + i + 1 }}
+        </td>
+        <ng-container *ngFor="let col of options?.mainColumns; let i = index">
+          <td
+            *ngIf="!col.hide?.() || false"
+            [class]="(col.customClass?.(row)) + ' ' + (getColumnAlignmentClass(col) || '') + getColumnWidthClass(col, row)"
+            [style.min-width]="col.width ? col.width : null"
+            (click)="col.action?.(row)"
+          >
+            <ng-container *ngIf="col.type == tableColumnType.Template">
+              <ng-container *ngTemplateOutlet="templates[col.template]; context: { row: row, index: i }"> </ng-container>
+            </ng-container>
+            <ng-container *ngIf="col.type == tableColumnType.DateTime">
+              {{ getNestedValue(row, col.valueRef()) | date : 'dd/MM/yyyy HH:mm:ss' }}
+            </ng-container>
+            <ng-container *ngIf="col.type == tableColumnType.Date">
+              {{ getNestedValue(row, col.valueRef()) | date : 'dd/MM/yyyy' }}
+            </ng-container>
+            <ng-container *ngIf="col.type == tableColumnType.Money">
+              <span [ngClass]="{ 'text-extra-bold': col.bold }">
+                {{ getNestedValue(row, col.valueRef()) | currency : 'VND' : 'symbol-narrow' : '1.0-0' : 'vi-VN' }}
+              </span>
+            </ng-container>
+            <ng-container *ngIf="col.type == tableColumnType.Description || col.type == tableColumnType.Number">
+              <ng-container>
+                <span
+                  [ngClass]="{ 'text-extra-bold': col.bold }"
+                  [tooltip]="
+                    shouldShowTooltip(getDisplayValueMapping(row, col), col.maxLength ?? 25) ? getDisplayValueMapping(row, col) : ''
+                  "
+                  placement="top"
+                  container="body"
+                  [isDisabled]="!shouldShowTooltip(getDisplayValueMapping(row, col), col.maxLength ?? 25)"
+                  [innerHTML]="getTruncatedText(getDisplayValueMapping(row, col), col.maxLength ?? 25)"
+                >
+                </span>
+              </ng-container>
+            </ng-container>
+            <ng-container *ngIf="col.type == tableColumnType.Image">
+              <img
+                *ngIf="getNestedValue(row, col.valueRef())"
+                [src]="getNestedValue(row, col.valueRef())"
+                alt="Image"
+                class="table-image"
+                (error)="$event.target.src = 'assets/images/error.jpg'"
+              />
+            </ng-container>
+            <ng-container *ngIf="col.type == tableColumnType.Dynamic">
+              <span [innerHTML]="col.valueRef(row ?? {})"></span>
+            </ng-container>
+            <ng-container *ngIf="col.type == tableColumnType.Status">
+              <ng-container>
+                <span class="badge rounded-pill" [ngClass]="getStatusClass(row, col)">
+                  {{ getStatusText(row, col) }}
+                </span>
+              </ng-container>
+            </ng-container>
+            <ng-container *ngIf="col.type == tableColumnType.NumberFormatted">
+              <span
+                [ngClass]="{ 'text-extra-bold': col.bold }"
+                [tooltip]="
+                  shouldShowTooltip(getDisplayValue(getNestedValue(row, col.valueRef())), col.maxLength ?? 25)
+                    ? getDisplayValue(getNestedValue(row, col.valueRef()))
+                    : ''
+                "
+                placement="top"
+                container="body"
+                [isDisabled]="!shouldShowTooltip(getDisplayValue(getNestedValue(row, col.valueRef())), col.maxLength ?? 25)"
+                [innerHTML]="getTruncatedText(getDisplayValue(getNestedValue(row, col.valueRef())), col.maxLength ?? 25)"
+              ></span>
+            </ng-container>
+          </td>
+        </ng-container>
+
+        <td
+          *ngIf="(options?.isDropdownAction == null || options?.isDropdownAction) && hasVisibleActions(row)"
+          class="dropdown-action"
+          [ngClass]="{ 'dropdown-action-even': rowIndex % 2 !== 0 }"
+          alignFrozen="right"
+          pFrozenColumn
+        >
+          <div dropdown container="body">
+            <button
+              tooltipPosition="top"
+              class="dropdown-toggle btn-sm btn btn-icon btn-outline btn-custom btn-icon-muted btn-active-primary"
+              dropdownToggle
+            >
+              <i class="fa-solid fa-ellipsis-vertical p-0"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end dropdown-action-table" *dropdownMenu appendTo="body">
+              <li *ngFor="let action of options?.actions">
+                <ng-container *ngIf="!action.hide?.(row) || false">
+                  <a href="javascript:;" class="dropdown-item" (click)="action.executeAsync(row)">
+                    <i class="{{ action.icon }}"></i>
+                    {{ l(action.title) }}
+                  </a>
+                </ng-container>
+              </li>
+            </ul>
+          </div>
+        </td>
+        <td
+          *ngIf="options?.isDropdownAction != null && !options?.isDropdownAction && hasVisibleActions(row)"
+          class="text-center w-50px dropdown-action"
+          [ngClass]="{ 'dropdown-action-even': rowIndex % 2 !== 0 }"
+          alignFrozen="right"
+          pFrozenColumn
+        >
+          <button
+            *ngFor="let action of options?.actions"
+            class="btn px-3 py-2"
+            [tooltip]="action.title ? l(action.title) : l('Edit')"
+            placement="top"
+            container="body"
+            (click)="action.executeAsync(row)"
+          >
+            <i class="fa-solid fs-4 text-hover-primary {{ action.icon }} p-0"></i>
+          </button>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+  <div class="primeng-no-data" *ngIf="primengTableHelper.totalRecordsCount == 0">
+    <div class="d-flex flex-column align-items-center justify-content-center py-5 w-100">
+      <div class="empty-illustration mb-3">
+        <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="20" width="60" height="40" rx="8" fill="#F5F6FA" />
+          <rect x="18" y="28" width="44" height="8" rx="4" fill="#E0E3EB" />
+          <rect x="18" y="40" width="28" height="8" rx="4" fill="#E0E3EB" />
+          <rect x="48" y="40" width="14" height="8" rx="4" fill="#F9D3B4" />
+        </svg>
+      </div>
+      <div class="text-center">
+        <div class="fw-semibold text-secondary mb-1" style="font-size: 1.2rem">{{ 'NoData' | localize }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="primeng-paging-container" [hidden]="options?.enablePaging">
+    <p-paginator
+      [dropdownAppendTo]="'body'"
+      [rows]="primengTableHelper.defaultRecordsCountPerPage"
+      #paginator
+      (onPageChange)="loadData($event)"
+      [totalRecords]="primengTableHelper.totalRecordsCount"
+      [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage"
+      [showCurrentPageReport]="true"
+      [currentPageReportTemplate]="'TotalRecordsCount' | localize : primengTableHelper.totalRecordsCount"
+    >
+    </p-paginator>
+  </div>
+</div>
+<!--<Primeng-TurboTable-End>-->

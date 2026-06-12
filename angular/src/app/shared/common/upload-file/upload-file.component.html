@@ -1,0 +1,25 @@
+<div class="row align-items-stretch">
+    <!-- Cột trái -->
+    <div class="col-6 d-flex flex-column">
+        <label class="form-label" for="AviationOrganization_Status">{{ l(title) }}</label>
+
+        <app-upload-file-common
+            mode="basic"
+            (fileChange)="onFileChange($event)"
+            [multiple]="multiple"
+            [acceptedTypes]="acceptedTypes"
+        ></app-upload-file-common>
+    </div>
+
+    <!-- Cột phải -->
+    <div class="col-6 d-flex flex-column justify-content-end">
+        <div *ngFor="let file of allFiles; let i = index" class="mt-1">
+            <p-chip
+                class="label-chip"
+                label="{{ file.fileName }}"
+                [removable]="true"
+                (onRemove)="removeFile(i)"
+            ></p-chip>
+        </div>
+    </div>
+</div>

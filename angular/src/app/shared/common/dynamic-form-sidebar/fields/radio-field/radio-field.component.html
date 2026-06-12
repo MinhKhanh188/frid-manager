@@ -1,0 +1,31 @@
+<div class="mb-3">
+  <label class="form-label">
+    {{ getFieldLabel() }}
+    <span *ngIf="isRequired()" class="text-danger">*</span>
+  </label>
+
+  <div class="d-flex flex-wrap gap-3">
+    <ng-container *ngFor="let option of field.options; trackBy: trackByOptionValue">
+      <p-radioButton
+        [name]="field.key"
+        [(ngModel)]="internalValue"
+        [required]="isRequired()"
+        [disabled]="field.disabled || saving"
+        class="p-element"
+        [inputId]="field.key + '_' + option.value"
+        [value]="option.value"
+        (ngModelChange)="onValueChange($event)"
+      >
+      </p-radioButton>
+      <label [for]="field.key + '_' + option.value" class="ms-2">{{ option.label }}</label>
+    </ng-container>
+  </div>
+
+  <p *ngIf="field.description" class="text-muted">
+    {{ getDescription() }}
+  </p>
+
+  <p *ngIf="getError()" class="text-danger">
+    {{ getError() }}
+  </p>
+</div>

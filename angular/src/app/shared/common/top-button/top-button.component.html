@@ -1,0 +1,76 @@
+<sub-header [title]="l(selectedTab.title)" [description]="l(selectedTab.Description)">
+    <div role="actions">
+      <ng-container *ngFor="let btn of selectedTab?.buttons">
+        <ng-container *ngIf="!btn.hide?.(btn) || false">
+          <!-- Nút thường -->
+          <button *ngIf="btn.type === 'button'" class="btn btn-sm btn {{btn.class??'btn-primary'}}  ms-5"
+            (click)="btn.onClick?.(selectedTabComponentRef?.instance)">
+            <i *ngIf="btn.icon" class="fa {{ btn.icon }} mb-1"></i>
+            {{ btn.label | localize }}
+          </button>
+
+          <div class="btn-group" dropdown placement="button right" *ngIf="btn.type === 'excel'">
+            <button dropdownToggle type="button"
+              class="btn btn-outline btn-outline-success btn-active-light-success dropdown-toggle me-1"
+              data-toggle="dropdown">
+              <i class="far {{btn.icon}} btn-md-icon"></i>
+              <span class="d-none d-md-inline-block">
+                {{ btn.label | localize }}
+              </span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-right dropdown-excel-operations" role="menu" *dropdownMenu>
+              <li role="menuitem">
+                <a
+                    class="dropdown-item text-dark"
+                    id="ExportUsersToExcelButton"
+                    (click)="exportToExcel()"
+                    href="javascript:;"
+                >
+                    <i
+                        class="fa fa-download me-2 mt-1 text-dark"
+                        style="font-size: 1rem"
+                    ></i>
+                    {{ "ExportToExcel" | localize }}
+                </a>
+            </li>
+            <li role="menuitem">
+                <a href="javascript:;" class="no-padding">
+                    <span class="fileinput-button">
+                        <p-fileUpload
+                            customUpload="true"
+                            name="ExcelFileUpload"
+                            #ExcelFileUpload
+                            maxFileSize="10000000"
+                            auto="auto"
+                            accept=".csv,.xls,.xlsx"
+                            (uploadHandler)="
+                                uploadExcel($event)
+                            "
+                            (onError)="onUploadExcelError()"
+                            chooseLabel="{{
+                                'ImportFromExcel' | localize
+                            }}"
+                            chooseIcon="fa fa-upload"
+                        ></p-fileUpload>
+                    </span>
+                </a>
+            </li>
+            <li></li>
+            <li>
+                <span
+                    class="dropdown-item-text text-muted pl-3"
+                    href="#"
+                >
+                    <small
+                        [innerHTML]="urlSampleExcel()"
+                    ></small>
+                </span>
+            </li>
+            </ul>
+          </div>
+
+        </ng-container>
+      </ng-container>
+
+    </div>
+  </sub-header>

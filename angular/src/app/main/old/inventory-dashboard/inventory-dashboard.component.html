@@ -1,0 +1,230 @@
+<div [@routerTransition]>
+    <sub-header [title]="'InventoryDashboard' | localize"></sub-header>
+
+    <div [class]="containerClass">
+
+        <!-- Section 1: KPI Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-lg-3 col-md-6 col-sm-12">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="rounded-circle bg-primary bg-opacity-10 p-3 me-3">
+                            <i class="fas fa-boxes fa-lg text-primary"></i>
+                        </div>
+                        <div>
+                            <div class="text-muted small">Tổng thẻ trong kho</div>
+                            <div class="fs-3 fw-bold text-primary">{{ totalInStock | number }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 col-sm-12">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="rounded-circle bg-warning bg-opacity-10 p-3 me-3">
+                            <i class="fas fa-exclamation-triangle fa-lg text-warning"></i>
+                        </div>
+                        <div>
+                            <div class="text-muted small">Loại hàng sắp hết</div>
+                            <div class="fs-3 fw-bold text-warning">{{ totalLowStockGoods | number }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 col-sm-12">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="rounded-circle bg-danger bg-opacity-10 p-3 me-3">
+                            <i class="fas fa-clock fa-lg text-danger"></i>
+                        </div>
+                        <div>
+                            <div class="text-muted small">Thẻ sắp hết hạn (3 ngày)</div>
+                            <div class="fs-3 fw-bold text-danger">{{ totalExpiringCards | number }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 col-sm-12">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="rounded-circle bg-success bg-opacity-10 p-3 me-3">
+                            <i class="fas fa-tags fa-lg text-success"></i>
+                        </div>
+                        <div>
+                            <div class="text-muted small">Tổng loại hàng</div>
+                            <div class="fs-3 fw-bold text-success">{{ totalGoodsTypes | number }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Warning Panels -->
+        <div class="row g-3 mb-4" *ngIf="showLowStockPanel || showExpiringPanel">
+
+            <div class="col-lg-6 col-md-12" *ngIf="showLowStockPanel">
+                <div class="card border-warning border shadow-sm">
+                    <div class="card-header bg-warning bg-opacity-10 d-flex justify-content-between align-items-center py-2"
+                         style="cursor:pointer" (click)="showLowStockPanel = !showLowStockPanel">
+                        <span class="fw-semibold text-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Cảnh báo tồn kho thấp ({{ lowStockGoods.length }} loại hàng)
+                        </span>
+                        <i class="fas fa-chevron-down text-warning"></i>
+                    </div>
+                    <div class="card-body p-0">
+                        <table class="table table-sm table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Mã hàng</th>
+                                    <th>Tên hàng</th>
+                                    <th class="text-end">Tồn kho</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let item of lowStockGoods">
+                                    <td>{{ item.goodsCode }}</td>
+                                    <td>{{ item.goodsName }}</td>
+                                    <td class="text-end fw-bold text-danger">{{ item.quantity }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6 col-md-12" *ngIf="showExpiringPanel">
+                <div class="card border-danger border shadow-sm">
+                    <div class="card-header bg-danger bg-opacity-10 d-flex justify-content-between align-items-center py-2"
+                         style="cursor:pointer" (click)="showExpiringPanel = !showExpiringPanel">
+                        <span class="fw-semibold text-danger">
+                            <i class="fas fa-clock me-2"></i>
+                            Cảnh báo thẻ sắp hết hạn ({{ expiringCards.length }} thẻ)
+                        </span>
+                        <i class="fas fa-chevron-down text-danger"></i>
+                    </div>
+                    <div class="card-body p-0">
+                        <table class="table table-sm table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Serial</th>
+                                    <th>Loại hàng</th>
+                                    <th class="text-end">Hết hạn</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let item of expiringCards">
+                                    <td>{{ item.serial }}</td>
+                                    <td>{{ item.goodsName }}</td>
+                                    <td class="text-end fw-bold text-danger">{{ item.expiryDate | date:'dd/MM/yyyy' }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Section 3: Charts -->
+        <div class="row g-3 mb-4">
+            <div class="col-lg-7 col-md-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-bottom py-2">
+                        <span class="fw-semibold">Tồn kho theo loại hàng (Top 10)</span>
+                    </div>
+                    <div class="card-body d-flex justify-content-center" style="height: 280px;">
+                        <ngx-charts-bar-vertical
+                            *ngIf="barChartData.length > 0"
+                            [results]="barChartData"
+                            [scheme]="colorScheme"
+                            [xAxis]="true"
+                            [yAxis]="true"
+                            [showXAxisLabel]="false"
+                            [showYAxisLabel]="false"
+                            [legend]="false"
+                            [trimXAxisTicks]="true"
+                            [maxXAxisTickLength]="10"
+                            style="width:100%;height:100%">
+                        </ngx-charts-bar-vertical>
+                        <div *ngIf="barChartData.length === 0" class="text-muted d-flex align-items-center">
+                            Không có dữ liệu
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5 col-md-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-bottom py-2">
+                        <span class="fw-semibold">Phân bố theo nhà cung cấp</span>
+                    </div>
+                    <div class="card-body d-flex justify-content-center" style="height: 280px;">
+                        <ngx-charts-pie-chart
+                            *ngIf="donutChartData.length > 0"
+                            [results]="donutChartData"
+                            [scheme]="colorScheme"
+                            [legend]="true"
+                            [labels]="true"
+                            [doughnut]="true"
+                            style="width:100%;height:100%">
+                        </ngx-charts-pie-chart>
+                        <div *ngIf="donutChartData.length === 0" class="text-muted d-flex align-items-center">
+                            Không có dữ liệu
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 4: Filter + Table -->
+        <div class="row g-3">
+            <div class="col-lg-3 col-md-4 col-sm-12">
+                <div class="card border shadow-sm bg-light">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Tổ chức/Đại lý</label>
+                            <select class="form-select" [(ngModel)]="selectedOrgCode">
+                                <option [value]="undefined">-- Tất cả tổ chức --</option>
+                                <option *ngFor="let org of organizations" [value]="org.orgCode">
+                                    {{ org.orgCode }} - {{ org.orgName }}
+                                </option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Loại hàng hóa</label>
+                            <select class="form-select" [(ngModel)]="selectedGoodsCode">
+                                <option [value]="undefined">-- Tất cả loại hàng --</option>
+                                <option *ngFor="let item of goodsList" [value]="item.goodsCode">
+                                    {{ item.goodsCode }} - {{ item.goodsName }}
+                                </option>
+                            </select>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <button class="btn btn-sm btn-icon btn-outline btn-custom btn-icon-muted btn-active-primary rounded-circle m-0"
+                                    type="button" [tooltip]="l('Reset')" (click)="resetFilters()">
+                                <i class="fas fa-redo"></i>
+                            </button>
+                            <button class="btn btn-sm btn-primary h45 ms-3 flex-grow-1" type="button" (click)="onSearch()">
+                                <i class="flaticon-search-1"></i> Tìm kiếm
+                            </button>
+                        </div>
+                        <div class="mt-3">
+                            <button class="btn btn-sm btn-success w-100" type="button" (click)="exportExcel()">
+                                <i class="fas fa-file-excel me-1"></i> Xuất Excel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-9 col-md-8 col-sm-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <common-table #inventoryDashboardTable [options]="tableOptions"></common-table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,80 @@
+<div bsModal #createOrEditModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="createOrEditModal" aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form *ngIf="active" #staffForm="ngForm" novalidate (ngSubmit)="save()" autocomplete="off">
+                <div class="modal-header">
+                    <h4 class="modal-title">
+                        <span *ngIf="staff.id">{{ 'Chỉnh sửa nhân viên' | localize }}</span>
+                        <span *ngIf="!staff.id">{{ 'Thêm nhân viên' | localize }}</span>
+                    </h4>
+                    <button type="button" class="close" (click)="close()" aria-label="Close" [disabled]="saving">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <!-- Mã nhân viên -->
+                        <div class="col-md-6 form-group">
+                            <label for="StaffCode">{{ 'Mã nhân viên' | localize }} *</label>
+                            <input type="text" #staffCodeInput="ngModel" id="StaffCode" class="form-control" [(ngModel)]="staff.staffCode" name="staffCode" maxlength="50" required />
+                            <validation-messages [formCtrl]="staffCodeInput"></validation-messages>
+                        </div>
+
+                        <!-- Tên nhân viên -->
+                        <div class="col-md-6 form-group">
+                            <label for="StaffName">{{ 'Tên nhân viên' | localize }} *</label>
+                            <input type="text" #staffNameInput="ngModel" id="StaffName" class="form-control" [(ngModel)]="staff.staffName" name="staffName" maxlength="100" required />
+                            <validation-messages [formCtrl]="staffNameInput"></validation-messages>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Loại nhân viên -->
+                        <div class="col-md-6 form-group">
+                            <label for="StaffType">{{ 'Loại nhân viên' | localize }} *</label>
+                            <select #staffTypeInput="ngModel" id="StaffType" class="form-select" [(ngModel)]="staff.staffType" name="staffType" required>
+                                <option [value]="undefined" disabled>{{ '-- Chọn loại nhân viên --' | localize }}</option>
+                                <option [value]="1">{{ 'Nội bộ' | localize }}</option>
+                                <option [value]="2">{{ 'Nhà cung cấp' | localize }}</option>
+                                <option [value]="3">{{ 'Đại lý' | localize }}</option>
+                            </select>
+                            <validation-messages [formCtrl]="staffTypeInput"></validation-messages>
+                        </div>
+
+                        <!-- ID Tổ chức -->
+                        <div class="col-md-6 form-group">
+                            <label for="OrgId">{{ 'Tổ chức (ID)' | localize }}</label>
+                            <input type="number" id="OrgId" class="form-control" [(ngModel)]="staff.orgId" name="orgId" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Tên tài khoản (Username) -->
+                        <div class="col-md-4 form-group">
+                            <label for="Username">{{ 'Tên tài khoản' | localize }}</label>
+                            <input type="text" id="Username" class="form-control" [(ngModel)]="staff.username" name="username" />
+                        </div>
+
+                        <!-- Số điện thoại -->
+                        <div class="col-md-4 form-group">
+                            <label for="Phone">{{ 'Số điện thoại' | localize }}</label>
+                            <input type="text" id="Phone" class="form-control" [(ngModel)]="staff.phone" name="phone" />
+                        </div>
+
+                        <!-- Email -->
+                        <div class="col-md-4 form-group">
+                            <label for="Email">{{ 'Email' | localize }}</label>
+                            <input type="email" id="Email" class="form-control" [(ngModel)]="staff.email" name="email" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button [disabled]="saving" type="button" class="btn btn-default" (click)="close()">{{ 'Hủy' | localize }}</button>
+                    <button type="submit" class="btn btn-primary blue" [disabled]="!staffForm.form.valid" [buttonBusy]="saving" [busyText]="l('SavingWithThreeDot')">
+                        <i class="fa fa-save"></i> <span>{{ 'Lưu' | localize }}</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

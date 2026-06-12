@@ -1,0 +1,116 @@
+<div bsModal #createOrEditModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="createOrEditModal" aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form *ngIf="active" #organizationForm="ngForm" novalidate (ngSubmit)="save()" autocomplete="off">
+                <div class="modal-header">
+                    <h4 class="modal-title">
+                        <span *ngIf="organization.id">{{ 'Chỉnh sửa tổ chức' | localize }}</span>
+                        <span *ngIf="!organization.id">{{ 'Thêm tổ chức' | localize }}</span>
+                    </h4>
+                    <button type="button" class="close" (click)="close()" aria-label="Close" [disabled]="saving">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <!-- Mã tổ chức -->
+                        <div class="col-md-6 form-group">
+                            <label for="OrgCode">{{ 'Mã tổ chức' | localize }} *</label>
+                            <input type="text" #orgCodeInput="ngModel" id="OrgCode" class="form-control" [(ngModel)]="organization.orgCode" name="orgCode" maxlength="50" required />
+                            <validation-messages [formCtrl]="orgCodeInput"></validation-messages>
+                        </div>
+
+                        <!-- Tên tổ chức -->
+                        <div class="col-md-6 form-group">
+                            <label for="OrgName">{{ 'Tên tổ chức' | localize }} *</label>
+                            <input type="text" #orgNameInput="ngModel" id="OrgName" class="form-control" [(ngModel)]="organization.orgName" name="orgName" maxlength="200" required />
+                            <validation-messages [formCtrl]="orgNameInput"></validation-messages>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Loại tổ chức -->
+                        <div class="col-md-6 form-group">
+                            <label for="OrgType">{{ 'Loại tổ chức' | localize }} *</label>
+                            <select #orgTypeInput="ngModel" id="OrgType" class="form-select" [(ngModel)]="organization.orgType" name="orgType" required>
+                                <option [value]="undefined" disabled>{{ '-- Chọn loại tổ chức --' | localize }}</option>
+                                <option [value]="1">{{ 'Nhà cung cấp' | localize }}</option>
+                                <option [value]="2">{{ 'Đại lý' | localize }}</option>
+                                <option [value]="3">{{ 'Kho trung tâm' | localize }}</option>
+                            </select>
+                            <validation-messages [formCtrl]="orgTypeInput"></validation-messages>
+                        </div>
+
+                        <!-- ID Tổ chức cha -->
+                        <div class="col-md-6 form-group">
+                            <label for="ParentOrgId">{{ 'Tổ chức cha (ID)' | localize }}</label>
+                            <input type="number" id="ParentOrgId" class="form-control" [(ngModel)]="organization.parentOrgId" name="parentOrgId" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Số hợp đồng -->
+                        <div class="col-md-6 form-group">
+                            <label for="ContractNo">{{ 'Số hợp đồng' | localize }}</label>
+                            <input type="text" id="ContractNo" class="form-control" [(ngModel)]="organization.contractNo" name="contractNo" />
+                        </div>
+
+                        <!-- Ngày ký hợp đồng -->
+                        <div class="col-md-6 form-group">
+                            <label for="ContractDate">{{ 'Ngày hợp đồng' | localize }}</label>
+                            <input type="date" id="ContractDate" class="form-control" [(ngModel)]="contractDateString" name="contractDate" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Người liên hệ -->
+                        <div class="col-md-6 form-group">
+                            <label for="ContactName">{{ 'Tên người liên hệ' | localize }}</label>
+                            <input type="text" id="ContactName" class="form-control" [(ngModel)]="organization.contactName" name="contactName" />
+                        </div>
+
+                        <!-- Số điện thoại người liên hệ -->
+                        <div class="col-md-6 form-group">
+                            <label for="ContactPhone">{{ 'Số điện thoại liên hệ' | localize }}</label>
+                            <input type="text" id="ContactPhone" class="form-control" [(ngModel)]="organization.contactPhone" name="contactPhone" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Email liên hệ -->
+                        <div class="col-md-12 form-group">
+                            <label for="ContactEmail">{{ 'Email liên hệ' | localize }}</label>
+                            <input type="email" id="ContactEmail" class="form-control" [(ngModel)]="organization.contactEmail" name="contactEmail" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Tỉnh/Thành phố -->
+                        <div class="col-md-4 form-group">
+                            <label for="Province">{{ 'Tỉnh/Thành phố' | localize }}</label>
+                            <input type="text" id="Province" class="form-control" [(ngModel)]="organization.province" name="province" />
+                        </div>
+
+                        <!-- Quận/Huyện -->
+                        <div class="col-md-4 form-group">
+                            <label for="District">{{ 'Quận/Huyện' | localize }}</label>
+                            <input type="text" id="District" class="form-control" [(ngModel)]="organization.district" name="district" />
+                        </div>
+
+                        <!-- Địa chỉ cụ thể -->
+                        <div class="col-md-4 form-group">
+                            <label for="AddressLine">{{ 'Địa chỉ chi tiết' | localize }}</label>
+                            <input type="text" id="AddressLine" class="form-control" [(ngModel)]="organization.addressLine" name="addressLine" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button [disabled]="saving" type="button" class="btn btn-default" (click)="close()">{{ 'Hủy' | localize }}</button>
+                    <button type="submit" class="btn btn-primary blue" [disabled]="!organizationForm.form.valid" [buttonBusy]="saving" [busyText]="l('SavingWithThreeDot')">
+                        <i class="fa fa-save"></i> <span>{{ 'Lưu' | localize }}</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

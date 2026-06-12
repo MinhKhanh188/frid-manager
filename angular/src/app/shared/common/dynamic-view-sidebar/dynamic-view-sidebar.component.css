@@ -1,0 +1,995 @@
+.dynamic-form-sidebar {
+    width: 450px;
+}
+
+/* Large sidebar for better UX */
+.dynamic-form-sidebar.p-sidebar-lg {
+    width: 500px;
+}
+
+/* Ensure sidebar appears on top */
+.dynamic-form-sidebar .p-sidebar {
+    z-index: 1100 !important;
+}
+
+/* Force right position */
+.dynamic-form-sidebar.p-sidebar-right {
+    right: 0 !important;
+    left: auto !important;
+    top: 0 !important;
+    bottom: 0 !important;
+}
+
+/* Header styling */
+.dynamic-form-sidebar .p-sidebar-header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--surface-border);
+    background: #f8f9fa;
+}
+
+.dynamic-form-sidebar .p-sidebar-header h4 {
+    color: var(--text-color);
+    margin: 0;
+    font-weight: 600;
+}
+
+/* Close button styling */
+.dynamic-form-sidebar .btn-close {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    opacity: 0.6;
+    padding: 0.25rem;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dynamic-form-sidebar .btn-close:hover {
+    opacity: 1;
+}
+
+.dynamic-form-sidebar .btn-close:before {
+    content: '×';
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+/* Content styling */
+.dynamic-form-sidebar .p-sidebar-content {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+/* Tab Navigation Styling */
+.tab-navigation {
+    background: transparent;
+    border-bottom: 1px solid #e9ecef;
+    padding: 0;
+    margin-bottom: 1rem;
+}
+
+.tab-navigation .nav-tabs {
+    border-bottom: none;
+    margin-bottom: 0;
+    gap: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.tab-navigation .nav-link {
+    border: 1px solid #e9ecef;
+    background: #ffffff;
+    color: #6c757d;
+    font-weight: 500;
+    padding: 0.75rem 1.25rem;
+    margin-bottom: 0;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    border-radius: 25px;
+    position: relative;
+    text-decoration: none;
+    min-height: 40px;
+    font-size: 0.875rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.tab-navigation .nav-link:hover {
+    color: #ff7300;
+    background: #fff3e6;
+    border-color: #ff7300;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(255, 115, 0, 0.15);
+}
+
+.tab-navigation .nav-link.active {
+    color: #ffffff;
+    background: linear-gradient(135deg, #ff7300 0%, #ff8c42 100%);
+    border-color: #ff7300;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(255, 115, 0, 0.3);
+    transform: translateY(-1px);
+}
+
+.tab-navigation .nav-link.disabled {
+    color: #adb5bd;
+    cursor: not-allowed;
+    background: #f8f9fa;
+    border-color: #e9ecef;
+    box-shadow: none;
+    transform: none;
+}
+
+/* Inline Tab Navigation Styling - Orange theme with rounded corners */
+.inline-tabs-container .tab-navigation {
+    background: transparent;
+    border-bottom: none;
+    padding: 0;
+    margin-bottom: 1rem;
+    display: flex;
+    justify-content: center;
+}
+
+.inline-tabs-container .nav-tabs {
+    border-bottom: none;
+    margin-bottom: 0;
+    gap: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.inline-tabs-container .nav-link {
+    border: 1px solid #e9ecef;
+    background: #ffffff;
+    color: #6c757d;
+    font-weight: 500;
+    padding: 0.75rem 1.25rem;
+    margin-bottom: 0;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    border-radius: 25px;
+    position: relative;
+    text-decoration: none;
+    min-height: 40px;
+    font-size: 0.875rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.inline-tabs-container .nav-link:hover {
+    color: #ff7300;
+    background: #fff3e6;
+    border-color: #ff7300;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(255, 115, 0, 0.15);
+}
+
+.inline-tabs-container .nav-link.active {
+    color: #ffffff;
+    background: linear-gradient(135deg, #ff7300 0%, #ff8c42 100%);
+    border-color: #ff7300;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(255, 115, 0, 0.3);
+    transform: translateY(-1px);
+}
+
+.inline-tabs-container .nav-link.active:hover {
+    color: #ffffff;
+    background: linear-gradient(135deg, #e85d00 0%, #ff7300 100%);
+    border-color: #e85d00;
+}
+
+.inline-tabs-container .nav-link.disabled {
+    color: #adb5bd;
+    cursor: not-allowed;
+    background: #f8f9fa;
+    border-color: #e9ecef;
+    box-shadow: none;
+    transform: none;
+}
+
+.inline-tabs-container .nav-link.disabled:hover {
+    color: #adb5bd;
+    background: #f8f9fa;
+    border-color: #e9ecef;
+    transform: none;
+    box-shadow: none;
+}
+
+.inline-tabs-container .nav-link i {
+    font-size: 0.75rem;
+    margin-right: 0.5rem;
+}
+
+/* Tab Content Styling */
+.inline-tabs-container .tab-content {
+    padding: 10px;
+}
+
+.inline-tabs-container .tab-pane {
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.tab-label {
+    color: var(--tab-label-color);
+}
+
+.tabview-category .p-tabview .p-tabview-nav {
+    justify-content: space-around;
+}
+
+::ng-deep .tabview-component-category .p-tabview .p-tabview-nav .p-tabview-ink-bar {
+    display: none;
+}
+
+.dynamic-form-content {
+    flex: 1;
+    overflow-y: auto;
+}
+
+/* Form field styling */
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: var(--text-color);
+}
+
+.text-error {
+    color: #dc3545;
+}
+
+.text-danger {
+    color: #dc3545;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+.text-muted {
+    color: #6c757d;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+/* Footer styling */
+.dynamic-form-sidebar .p-sidebar-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--surface-border);
+    background: #f8f9fa;
+    margin-top: auto;
+}
+
+/* Button styling */
+.btn-outline {
+    border: 1px solid #6c757d;
+    color: #6c757d;
+}
+
+.btn-outline:hover {
+    background-color: #6c757d;
+    color: white;
+}
+
+.btn.blue {
+    background-color: #007bff;
+    border-color: #007bff;
+}
+
+.btn.blue:hover {
+    background-color: #0056b3;
+    border-color: #0056b3;
+}
+
+/* Form controls */
+.form-control:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+/* PrimeNG dropdown and calendar in forms */
+.dynamic-form-sidebar p-dropdown,
+.dynamic-form-sidebar p-calendar {
+    width: 100%;
+}
+
+.dynamic-form-sidebar .p-dropdown,
+.dynamic-form-sidebar .p-calendar .p-inputtext {
+    width: 100%;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .dynamic-form-sidebar,
+    .dynamic-form-sidebar.p-sidebar-lg {
+        width: 100vw;
+    }
+
+    .tab-navigation .nav-tabs,
+    .inline-tabs-container .nav-tabs {
+        gap: 0.25rem;
+    }
+
+    .tab-navigation .nav-link,
+    .inline-tabs-container .nav-link {
+        padding: 0.5rem 1rem;
+        font-size: 0.8rem;
+        min-height: 36px;
+        border-radius: 20px;
+    }
+
+    .inline-tabs-container .nav-link i {
+        font-size: 0.7rem;
+        margin-right: 0.25rem;
+    }
+
+    .inline-tabs-container .tab-content {
+        padding: 1rem;
+        border-radius: 10px;
+    }
+}
+
+@media (max-width: 480px) {
+    .tab-navigation .nav-tabs,
+    .inline-tabs-container .nav-tabs {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .tab-navigation .nav-link,
+    .inline-tabs-container .nav-link {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+    }
+
+    /* Single column layout on very small screens */
+    .dynamic-form-sidebar .col-1,
+    .dynamic-form-sidebar .col-2,
+    .dynamic-form-sidebar .col-3,
+    .dynamic-form-sidebar .col-4,
+    .dynamic-form-sidebar .col-5,
+    .dynamic-form-sidebar .col-6,
+    .dynamic-form-sidebar .col-7,
+    .dynamic-form-sidebar .col-8,
+    .dynamic-form-sidebar .col-9,
+    .dynamic-form-sidebar .col-10,
+    .dynamic-form-sidebar .col-11 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+}
+
+/* Loading state */
+.btn[disabled] {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Form validation */
+.form-control.ng-invalid.ng-touched {
+    border-color: #dc3545;
+}
+
+.form-control.ng-invalid.ng-touched:focus {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+}
+
+/* Form check (checkbox) styling */
+.form-check {
+    padding-left: 0;
+    display: flex;
+    align-items: flex-start;
+    min-height: 1.5rem;
+}
+
+.form-check-input {
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.25rem;
+    margin-right: 0.75rem;
+    vertical-align: top;
+    background-color: #fff;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    border: 1px solid #adb5bd;
+    appearance: none;
+    print-color-adjust: exact;
+    border-radius: 0.25rem;
+    flex-shrink: 0;
+}
+
+.form-check-input:checked {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+}
+
+.form-check-input:focus {
+    border-color: #86b7fe;
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+.form-check-input:disabled {
+    pointer-events: none;
+    filter: none;
+    opacity: 0.5;
+}
+
+.form-check-label {
+    color: #212529;
+    font-weight: 500;
+    cursor: pointer;
+    line-height: 1.5;
+    margin-bottom: 0;
+}
+
+/* Custom form check styling */
+.form-check-custom .form-check-input {
+    border-radius: 0.475rem;
+}
+
+.form-check-custom .form-check-input:checked {
+    background-color: #009ef7;
+    border-color: #009ef7;
+}
+
+.form-check-custom .form-check-input:focus {
+    border-color: #7cb9f7;
+    box-shadow: 0 0 0 0.25rem rgba(0, 158, 247, 0.25);
+}
+
+/* Solid form check styling */
+.form-check-solid .form-check-input {
+    background-color: #f5f8fa;
+    border-color: #e4e6ea;
+}
+
+.form-check-solid .form-check-input:checked {
+    background-color: #009ef7;
+    border-color: #009ef7;
+}
+
+.form-check-solid .form-check-input:focus {
+    background-color: #f5f8fa;
+    border-color: #7cb9f7;
+    box-shadow: 0 0 0 0.25rem rgba(0, 158, 247, 0.25);
+}
+
+.form-check-solid .form-check-input:disabled {
+    background-color: #eff2f5;
+    border-color: #e4e6ea;
+}
+
+/* Remove PrimeNG checkbox related CSS as we're now using native checkboxes */
+.dynamic-form-sidebar .p-checkbox {
+    display: none; /* Hide if any PrimeNG checkbox remains */
+}
+
+/* Layout classes */
+.col-1 {
+    flex: 0 0 8.333333%;
+    max-width: 8.333333%;
+}
+.col-2 {
+    flex: 0 0 16.666667%;
+    max-width: 16.666667%;
+}
+.col-3 {
+    flex: 0 0 25%;
+    max-width: 25%;
+}
+.col-4 {
+    flex: 0 0 33.333333%;
+    max-width: 33.333333%;
+}
+.col-5 {
+    flex: 0 0 41.666667%;
+    max-width: 41.666667%;
+}
+.col-6 {
+    flex: 0 0 50%;
+    max-width: 50%;
+}
+.col-7 {
+    flex: 0 0 58.333333%;
+    max-width: 58.333333%;
+}
+.col-8 {
+    flex: 0 0 66.666667%;
+    max-width: 66.666667%;
+}
+.col-9 {
+    flex: 0 0 75%;
+    max-width: 75%;
+}
+.col-10 {
+    flex: 0 0 83.333333%;
+    max-width: 83.333333%;
+}
+.col-11 {
+    flex: 0 0 91.666667%;
+    max-width: 91.666667%;
+}
+.col-12 {
+    flex: 0 0 100%;
+    max-width: 100%;
+}
+
+/* Row spacing for dynamic layout */
+.dynamic-form-sidebar .row {
+    margin-left: -0.5rem;
+    margin-right: -0.5rem;
+}
+
+.dynamic-form-sidebar .row > * {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+}
+
+/* Description row styling */
+.description-row {
+    display: flex;
+    padding: 12px 0;
+    border-bottom: 1px dashed #e4e4e4;
+    height: 100%;
+    align-items: center;
+}
+
+.description-title {
+    flex: 0 0 35%;
+    max-width: 35%;
+    font-weight: bold;
+    color: #333333;
+    padding-right: 15px;
+}
+
+.description-content {
+    flex: 1;
+    color: #5e6278;
+    word-wrap: break-word;
+		min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.description-content i {
+    margin-right: 5px;
+}
+
+/* Badge styling */
+.badge {
+    display: inline-block;
+    padding: 0.25em 0.6em;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    text-align: center;
+    vertical-align: baseline;
+    border-radius: 0.25rem;
+}
+/* đồng nhất màu giữa view và common table */
+.badge-light-success {
+    color: #43bb25;
+    background-color: #43bb2533;
+}
+
+/* Icons and visual enhancements */
+.text-success {
+    color: #1bc943 !important;
+}
+
+.text-danger {
+    color: #f1416c !important;
+}
+
+.fa-check-circle {
+    font-size: 1.2rem;
+    margin-right: 0.5rem;
+}
+
+.fa-times-circle {
+    font-size: 1.2rem;
+    margin-right: 0.5rem;
+}
+
+/* Row layout support */
+.dynamic-form-sidebar .row {
+    display: flex;
+    flex-wrap: wrap;
+    margin-left: -0.5rem;
+    margin-right: -0.5rem;
+}
+
+.dynamic-form-sidebar .row > * {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+}
+
+/* Row layout description styling */
+.dynamic-form-sidebar .row .description-row {
+    padding: 8px 0;
+    flex-direction: column;
+}
+
+.dynamic-form-sidebar .row .description-title {
+    flex: 1;
+    max-width: 100%;
+    margin-bottom: 4px;
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+
+.dynamic-form-sidebar .row .description-content {
+    flex: 1;
+    font-weight: 500;
+    color: #3f4254;
+}
+
+.custom-content-bottom {
+    margin-top: 20px;
+}
+@media (max-width: 576px) {
+    .col-sm-1 {
+        flex: 0 0 8.333333%;
+        max-width: 8.333333%;
+    }
+    .col-sm-2 {
+        flex: 0 0 16.666667%;
+        max-width: 16.666667%;
+    }
+    .col-sm-3 {
+        flex: 0 0 25%;
+        max-width: 25%;
+    }
+    .col-sm-4 {
+        flex: 0 0 33.333333%;
+        max-width: 33.333333%;
+    }
+    .col-sm-5 {
+        flex: 0 0 41.666667%;
+        max-width: 41.666667%;
+    }
+    .col-sm-6 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+    .col-sm-7 {
+        flex: 0 0 58.333333%;
+        max-width: 58.333333%;
+    }
+    .col-sm-8 {
+        flex: 0 0 66.666667%;
+        max-width: 66.666667%;
+    }
+    .col-sm-9 {
+        flex: 0 0 75%;
+        max-width: 75%;
+    }
+    .col-sm-10 {
+        flex: 0 0 83.333333%;
+        max-width: 83.333333%;
+    }
+    .col-sm-11 {
+        flex: 0 0 91.666667%;
+        max-width: 91.666667%;
+    }
+    .col-sm-12 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+}
+@media (min-width: 576px) {
+    .col-sm-1 {
+        flex: 0 0 8.333333%;
+        max-width: 8.333333%;
+    }
+    .col-sm-2 {
+        flex: 0 0 16.666667%;
+        max-width: 16.666667%;
+    }
+    .col-sm-3 {
+        flex: 0 0 25%;
+        max-width: 25%;
+    }
+    .col-sm-4 {
+        flex: 0 0 33.333333%;
+        max-width: 33.333333%;
+    }
+    .col-sm-5 {
+        flex: 0 0 41.666667%;
+        max-width: 41.666667%;
+    }
+    .col-sm-6 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+    .col-sm-7 {
+        flex: 0 0 58.333333%;
+        max-width: 58.333333%;
+    }
+    .col-sm-8 {
+        flex: 0 0 66.666667%;
+        max-width: 66.666667%;
+    }
+    .col-sm-9 {
+        flex: 0 0 75%;
+        max-width: 75%;
+    }
+    .col-sm-10 {
+        flex: 0 0 83.333333%;
+        max-width: 83.333333%;
+    }
+    .col-sm-11 {
+        flex: 0 0 91.666667%;
+        max-width: 91.666667%;
+    }
+    .col-sm-12 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+}
+@media (min-width: 768px) {
+    .col-md-1 {
+        flex: 0 0 8.333333%;
+        max-width: 8.333333%;
+    }
+    .col-md-2 {
+        flex: 0 0 16.666667%;
+        max-width: 16.666667%;
+    }
+    .col-md-3 {
+        flex: 0 0 25%;
+        max-width: 25%;
+    }
+    .col-md-4 {
+        flex: 0 0 33.333333%;
+        max-width: 33.333333%;
+    }
+    .col-md-5 {
+        flex: 0 0 41.666667%;
+        max-width: 41.666667%;
+    }
+    .col-md-6 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+    .col-md-7 {
+        flex: 0 0 58.333333%;
+        max-width: 58.333333%;
+    }
+    .col-md-8 {
+        flex: 0 0 66.666667%;
+        max-width: 66.666667%;
+    }
+    .col-md-9 {
+        flex: 0 0 75%;
+        max-width: 75%;
+    }
+    .col-md-10 {
+        flex: 0 0 83.333333%;
+        max-width: 83.333333%;
+    }
+    .col-md-11 {
+        flex: 0 0 91.666667%;
+        max-width: 91.666667%;
+    }
+    .col-md-12 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+}
+@media (min-width: 992px) {
+    .col-lg-1 {
+        flex: 0 0 8.333333%;
+        max-width: 8.333333%;
+    }
+    .col-lg-2 {
+        flex: 0 0 16.666667%;
+        max-width: 16.666667%;
+    }
+    .col-lg-3 {
+        flex: 0 0 25%;
+        max-width: 25%;
+    }
+    .col-lg-4 {
+        flex: 0 0 33.333333%;
+        max-width: 33.333333%;
+    }
+    .col-lg-5 {
+        flex: 0 0 41.666667%;
+        max-width: 41.666667%;
+    }
+    .col-lg-6 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+    .col-lg-7 {
+        flex: 0 0 58.333333%;
+        max-width: 58.333333%;
+    }
+    .col-lg-8 {
+        flex: 0 0 66.666667%;
+        max-width: 66.666667%;
+    }
+    .col-lg-9 {
+        flex: 0 0 75%;
+        max-width: 75%;
+    }
+    .col-lg-10 {
+        flex: 0 0 83.333333%;
+        max-width: 83.333333%;
+    }
+    .col-lg-11 {
+        flex: 0 0 91.666667%;
+        max-width: 91.666667%;
+    }
+    .col-lg-12 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+}
+@media (min-width: 1200px) {
+    .col-xl-1 {
+        flex: 0 0 8.333333%;
+        max-width: 8.333333%;
+    }
+    .col-xl-2 {
+        flex: 0 0 16.666667%;
+        max-width: 16.666667%;
+    }
+    .col-xl-3 {
+        flex: 0 0 25%;
+        max-width: 25%;
+    }
+    .col-xl-4 {
+        flex: 0 0 33.333333%;
+        max-width: 33.333333%;
+    }
+    .col-xl-5 {
+        flex: 0 0 41.666667%;
+        max-width: 41.666667%;
+    }
+    .col-xl-6 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+    .col-xl-7 {
+        flex: 0 0 58.333333%;
+        max-width: 58.333333%;
+    }
+    .col-xl-8 {
+        flex: 0 0 66.666667%;
+        max-width: 66.666667%;
+    }
+    .col-xl-9 {
+        flex: 0 0 75%;
+        max-width: 75%;
+    }
+    .col-xl-10 {
+        flex: 0 0 83.333333%;
+        max-width: 83.333333%;
+    }
+    .col-xl-11 {
+        flex: 0 0 91.666667%;
+        max-width: 91.666667%;
+    }
+    .col-xl-12 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+}
+
+/* ===== Extra compact for very narrow sidebars (≤420px) ===== */
+@media (max-width: 420px) {
+    /* full-width all grid cols */
+    [class*='col-'] {
+        flex: 0 0 100% !important;
+        max-width: 100% !important;
+    }
+
+    /* Sidebar/dialog width */
+    .dynamic-form-sidebar,
+    .dynamic-form-sidebar.p-sidebar-lg {
+        width: 100vw !important;
+    }
+
+    /* Description rows stack (also applies when not using .row layout) */
+    .description-row {
+        flex-direction: column;
+        padding: 8px 0;
+    }
+    .description-title {
+        max-width: 100%;
+        flex: 0 0 auto;
+        margin-bottom: 2px;
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+    .description-content {
+        font-weight: 500;
+        color: #3f4254;
+    }
+
+    /* Tab headers can scroll horizontally */
+    .p-tabview .p-tabview-nav-container {
+        overflow-x: auto;
+    }
+    .p-tabview .p-tabview-nav {
+        flex-wrap: nowrap;
+        white-space: nowrap;
+    }
+
+    /* Preview images shrink nicely */
+    .file-display p-image,
+    .p-image {
+        max-width: 100%;
+        height: auto;
+    }
+}
+:host ::ng-deep .p-tabview .p-tabview-nav li .p-tabview-nav-link {
+    padding: 0.75rem 1rem;
+}
+
+:host ::ng-deep .dialog-preview .p-element {
+    height: 60% !important;
+    width: 60% !important;
+}
+:host ::ng-deep .dialog-preview .p-element .p-dialog-header div {
+    width: 30px !important;
+}
+
+:host ::ng-deep p-image span img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain;
+    display: block;
+}
+
+@media (max-width: 480px) {
+    :host ::ng-deep .dialog-preview .p-element {
+        height: 90% !important;
+        width: 90% !important;
+    }
+}
+
+.image-hover-container {
+    position: relative;
+    display: inline-block;
+}
+
+.overlay-buttons {
+    position: absolute;
+    top: 5px;
+    left: 5px; /* đổi từ right sang left để nút nằm góc trái */
+    opacity: 0; /* mặc định ẩn */
+    transition: opacity 0.2s;
+}
+
+.image-hover-container:hover .overlay-buttons {
+    opacity: 1; /* hover hiện nút */
+}
+
+.badge-light-danger {
+    color: #f10000;
+    background-color: #f1000033;
+}

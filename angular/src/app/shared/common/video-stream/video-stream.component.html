@@ -1,0 +1,16 @@
+<video
+  [hidden]="status != _MILESTONE_STATUS_CONSTANT.GetStreamSuccess.value || CameraStatus == 3"
+  class="player"
+  part="video-player"
+  #videoPlayer
+></video>
+<img #grabFrameImg class="player" [hidden]="status != _MILESTONE_STATUS_CONSTANT.GetStreamSuccess.value || CameraStatus == 3" />
+<div class="message" #message>
+  <div class="messageContent"><span title="Camera connection lost">Camera connection lost</span></div>
+</div>
+<div #BoxErrorInfo *ngIf="status != _MILESTONE_STATUS_CONSTANT.GetStreamSuccess.value && CameraStatus != 3">
+  <app-show-error-camera [status]="status"></app-show-error-camera>
+</div>
+<div #BoxErrorInfo *ngIf="CameraStatus == 3">
+  <app-show-error-camera [status]="_MILESTONE_STATUS_CONSTANT.CameraNotUse.value"></app-show-error-camera>
+</div>

@@ -1,0 +1,63 @@
+<div [@routerTransition]>
+    <sub-header [title]="'StaffManagement' | localize"></sub-header>
+
+    <div [class]="containerClass">
+        <div class="row">
+            <div class="col-lg-3 col-md-4 col-sm-12">
+                <div class="card card-border border bg-light">
+                    <div class="card-body">
+                        <div class="my-5 mt-0">
+                            <label for="filter-staff-code" class="form-label">{{ 'Mã nhân viên' | localize }}</label>
+                            <input id="filter-staff-code" type="text" class="form-control" placeholder="{{ 'Tìm kiếm theo mã...' | localize }}" [(ngModel)]="staffCode" (keyup.enter)="loadData()" />
+                        </div>
+                        <div class="mb-5">
+                            <label for="filter-staff-name" class="form-label">{{ 'Tên nhân viên' | localize }}</label>
+                            <input id="filter-staff-name" type="text" class="form-control" placeholder="{{ 'Tìm kiếm theo tên...' | localize }}" [(ngModel)]="staffName" (keyup.enter)="loadData()" />
+                        </div>
+                        <div class="mb-5">
+                            <label for="filter-staff-type" class="form-label">{{ 'Loại nhân viên' | localize }}</label>
+                            <select id="filter-staff-type" class="form-select" [(ngModel)]="staffType" (change)="loadData()">
+                                <option [ngValue]="undefined">-- {{ 'Tất cả' | localize }} --</option>
+                                <option [ngValue]="1">{{ 'Nội bộ' | localize }}</option>
+                                <option [ngValue]="2">{{ 'Nhà cung cấp' | localize }}</option>
+                                <option [ngValue]="3">{{ 'Đại lý' | localize }}</option>
+                            </select>
+                        </div>
+                        <div class="mb-5">
+                            <label for="filter-staff-status" class="form-label">{{ 'Trạng thái' | localize }}</label>
+                            <select id="filter-staff-status" class="form-select" [(ngModel)]="status" (change)="loadData()">
+                                <option [ngValue]="undefined">-- {{ 'Tất cả' | localize }} --</option>
+                                <option [ngValue]="1">{{ 'Hoạt động' | localize }}</option>
+                                <option [ngValue]="0">{{ 'Ngừng hoạt động' | localize }}</option>
+                            </select>
+                        </div>
+                        <div class="text-center d-inline-block mt-2 w-100">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <button class="btn btn-sm btn-primary h45 flex-grow-1" type="button" (click)="loadData()">
+                                    <i class="flaticon-search-1"></i> {{ 'Tìm kiếm' | localize }}
+                                </button>
+                                <button class="btn btn-icon btn-outline btn-custom btn-icon-muted btn-active-primary ms-3 h45 w-45px" type="button" [tooltip]="'Thêm mới' | localize" (click)="openCreateModal()">
+                                    <i class="fa-solid fa-plus fs-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-9 col-md-8 col-sm-12">
+                <div class="card card-custom gutter-b">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-12">
+                                <common-table #staffTable [options]="tableOptions"></common-table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <createOrEditStaffModal #createOrEditStaffModal (modalSave)="loadData()"></createOrEditStaffModal>
+</div>

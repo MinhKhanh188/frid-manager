@@ -1,0 +1,70 @@
+/* Date Field Component Styles */
+:host {
+    display: block;
+    width: 100%;
+}
+
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: var(--text-color);
+}
+
+.text-error {
+    color: #dc3545;
+}
+
+.text-danger {
+    color: #dc3545;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+.input-group {
+    display: flex;
+    width: 100%;
+}
+
+.input-group p-calendar {
+    flex: 1;
+}
+
+.input-group .input-group-text {
+    background-color: #f5f8fa;
+    border-left: 0;
+    border-color: #e4e6ea;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+}
+
+.input-group .input-group-text i {
+    color: #7e8299;
+}
+
+.input-group:focus-within .input-group-text {
+    border-color: #009ef7;
+}
+
+.input-group:focus-within .input-group-text i {
+    color: #009ef7;
+}
+
+:host ::ng-deep p-calendar {
+    width: 100%;
+}
+
+:host ::ng-deep .p-calendar .p-inputtext {
+    width: 100%;
+    border-right: 0;
+}
+
+:host ::ng-deep .p-calendar.ng-invalid.ng-touched .p-inputtext {
+    border-color: #dc3545;
+}
+
+:host ::ng-deep .input-group .p-calendar .p-inputtext {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}

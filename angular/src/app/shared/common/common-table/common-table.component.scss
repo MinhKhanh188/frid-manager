@@ -1,0 +1,232 @@
+::ng-deep {
+    .p-tooltip {
+        z-index: 9999 !important;
+        position: absolute;
+    }
+
+    /* ngx-bootstrap dropdown z-index */
+    .dropdown-menu.show {
+        z-index: 2000 !important;
+    }
+
+    bs-dropdown-container {
+        z-index: 2000 !important;
+    }
+
+    .dropdown-action-table {
+        z-index: 2000 !important;
+        top: -50px !important;
+    }
+
+    .p-datatable {
+        .center {
+            text-align: center !important;
+        }
+
+        .left {
+            text-align: left !important;
+        }
+
+        /* Custom styling for selected rows */
+        .p-selectable-row.p-highlight {
+            background-color: #d4ebfa !important;
+            color: #004a99 !important;
+            box-shadow: none !important;
+            border: none !important;
+            outline: none !important;
+
+            td {
+                border-bottom: none !important;
+                box-shadow: none !important;
+            }
+
+            &:hover {
+                background-color: #c0dffa !important;
+            }
+
+            .dropdown-action {
+                background-color: #d4ebfa !important;
+            }
+
+            .dropdown-action-even {
+                background-color: #c0dffa !important;
+            }
+        }
+
+        /* Radio button styling - refined circular look (first column only) */
+        .p-datatable-tbody > tr > td.p-frozen-column {
+            .p-radiobutton {
+                width: 21px !important;
+                height: 21px !important;
+
+                .p-radiobutton-box {
+                    width: 21px !important;
+                    height: 21px !important;
+                    border-radius: 50% !important;
+                    border: 1.5px solid #cbd5e1 !important;
+                    background: #ffffff !important;
+                    transition: all 0.2s ease !important;
+                    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06) !important;
+
+                    .p-radiobutton-icon {
+                        width: 10px !important;
+                        height: 10px !important;
+                        background-color: #7ea238 !important;
+                        border-radius: 50% !important;
+                    }
+
+                    &.p-highlight {
+                        border-color: #7ea238 !important;
+                        background: #f2f7e9 !important;
+                    }
+
+                    &.p-focus {
+                        box-shadow: 0 0 0 0.2rem rgba(126, 162, 56, 0.2) !important;
+                    }
+
+                    &:not(.p-disabled):hover {
+                        border-color: #6b8f2a !important;
+                        background: #f8fbf2 !important;
+                    }
+                }
+            }
+        }
+
+        .p-datatable-scrollable-header {
+            position: sticky !important;
+            top: 0 !important;
+            z-index: 12 !important;
+        }
+
+        .p-datatable-thead {
+            position: sticky !important;
+            top: 0 !important;
+            z-index: 12 !important;
+
+            > tr > th.p-frozen-column {
+                z-index: 13 !important;
+                background-color: #f8f9fa !important;
+
+                &.radiobutton-bgc {
+                    background-color: #e4e4e4 !important;
+                }
+            }
+        }
+
+        /* Frozen column styling - ensure it's always on top when scrolling */
+        .p-datatable-thead > tr > th.p-frozen-column,
+        .p-datatable-tbody > tr > td.p-frozen-column {
+            z-index: 1 !important;
+            background-color: #fff !important;
+
+            &.radiobutton-bgc {
+                background-color: #fff !important;
+            }
+        }
+
+        /* Ensure frozen columns have proper shadow when scrolling */
+        .p-datatable-scrollable-body {
+            z-index: 1 !important;
+        }
+    }
+}
+
+.table-container,
+.scrollable {
+    position: relative;
+}
+
+.primeng-no-data {
+    text-align: center;
+    padding: 1rem;
+    color: var(--text-secondary-color);
+}
+
+/* Table image styling */
+.table-image {
+    max-height: 40px;
+    max-width: 60px;
+    border: 1px solid #eee;
+}
+
+.dropdown-action {
+    background-color: #fff;
+    text-align: center;
+    width: 50px;
+}
+
+.badge-light-success {
+    color: #43bb25;
+    background-color: #43bb2533;
+}
+
+.badge-light-danger {
+    color: #f10000;
+    background-color: #f1000033;
+}
+
+.text-extra-bold {
+    font-weight: 600 !important;
+    color: #333333 !important;
+}
+
+/* Css column */
+/* Width 50px */
+.col-w-50px {
+    min-width: 50px !important;
+    width: 50px !important;
+    text-align: left !important;
+}
+
+/* Width 100px */
+.col-w-100px {
+    min-width: 100px !important;
+    width: 100px !important;
+    text-align: left !important;
+}
+
+/* Width 150px */
+.col-w-150px {
+    min-width: 150px !important;
+    width: 150px !important;
+    text-align: left !important;
+}
+
+/* Width 200px */
+.col-w-200px {
+    min-width: 200px !important;
+    width: 200px !important;
+    text-align: left !important;
+}
+
+/* Width 250px */
+.col-w-250px {
+    min-width: 250px !important;
+    width: 250px !important;
+    text-align: left !important;
+}
+
+/* Width 300px */
+.col-w-300px {
+    min-width: 300px !important;
+    width: 300px !important;
+    text-align: left !important;
+}
+
+/* Width 400px */
+.col-w-400px {
+    min-width: 400px !important;
+    width: 400px !important;
+    text-align: left !important;
+}
+
+/* Width 500px */
+.col-w-500px {
+    min-width: 500px !important;
+    width: 500px !important;
+    text-align: left !important;
+}
+
+.radiobutton-bgc {
+    background-color: #e4e4e4 !important;
+}

@@ -1,0 +1,65 @@
+<div class="mb-3">
+  <label [for]="field.key" class="form-label">
+    {{ getFieldLabel() }}
+    <span *ngIf="isRequired()" class="text-error">*</span>
+  </label>
+
+  <!-- Lazy Load Dropdown -->
+  <ng-container *ngIf="isLazyLoad()">
+    <p-dropdown
+      [inputId]="field.key"
+      [name]="field.key"
+      [options]="dropdownOptions"
+      [placeholder]="getPlaceholder()"
+      [required]="isRequired()"
+      [disabled]="field.disabled || saving"
+      [(ngModel)]="internalValue"
+      (onChange)="onValueChange($event.value)"
+      optionLabel="label"
+      optionValue="value"
+      [showClear]="true"
+      styleClass="w-100"
+      appendTo="body"
+      [filter]="true"
+      [virtualScroll]="true"
+      [virtualScrollItemSize]="38"
+      [lazy]="true"
+      (onFilter)="onFilterChange($event)"
+      (onShow)="onDropdownShow()"
+      (onHide)="onDropdownHide()"
+      (onLazyLoad)="onLazyLoad($event)"
+      #fieldControl="ngModel"
+    >
+    </p-dropdown>
+  </ng-container>
+
+  <!-- Standard Dropdown (non-lazy) -->
+  <ng-container *ngIf="!isLazyLoad()">
+    <p-dropdown
+      [inputId]="field.key"
+      [name]="field.key"
+      [options]="field.options || []"
+      [placeholder]="getPlaceholder()"
+      [required]="isRequired()"
+      [disabled]="field.disabled || saving"
+      [(ngModel)]="internalValue"
+      (onChange)="onValueChange($event.value)"
+      optionLabel="label"
+      optionValue="value"
+      [showClear]="true"
+      styleClass="w-100"
+      appendTo="body"
+      [filter]="field.allowSearch"
+      #fieldControl="ngModel"
+    >
+    </p-dropdown>
+  </ng-container>
+
+  <p *ngIf="field.description" class="text-muted">
+    {{ getDescription() }}
+  </p>
+
+  <p *ngIf="getError()" class="text-danger">
+    {{ getError() }}
+  </p>
+</div>

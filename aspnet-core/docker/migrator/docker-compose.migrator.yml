@@ -1,0 +1,20 @@
+﻿version: '3.7'
+
+services:
+
+  its.migrator:
+    image: ${DOCKER_REGISTRY-}itsmigrator
+    container_name: itsmigrator_container
+    build:
+      context: ../../
+      dockerfile: src/ITS.Migrator/Dockerfile
+    environment:
+      - ASPNETCORE_Docker_Enabled=true
+      - ConnectionStrings__Default=Server=mssqlDb;Database=ITSDb;User=sa;Password=Super_Encrypted_Passw0rd!
+    networks:
+      - its
+      
+networks:
+  its:
+    external:
+      name: its

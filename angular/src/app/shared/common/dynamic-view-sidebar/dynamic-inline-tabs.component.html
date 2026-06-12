@@ -1,0 +1,42 @@
+<div *ngIf="field?.type === 'tabs' && field.inlineTabs?.tabs?.length > 0" class="mb-3">
+  <div class="inline-tabs-container mb-5">
+    <div class="gutter-b">
+      <div class="fs-6">
+        <p-tabView (onChange)="onInlineTabChange(field.key, $event)" class="tabview-category">
+          <p-tabPanel *ngFor="let tab of field.inlineTabs?.tabs; trackBy: trackByTabKey">
+            <ng-template pTemplate="header">
+              <span [attr.data-key]="tab.key" class="tab-label">{{ tab.label }}</span>
+            </ng-template>
+
+            <!-- Tab Content -->
+            <div class="tab-pane-content pt-3">
+              <!-- Render fields for this tab -->
+              <div
+                *ngFor="let tabFieldRow of getInlineTabFieldsByRows(field, tab.key); let rowIndex = index; trackBy: trackByRowIndex"
+                class="row mb-3"
+              >
+                <div *ngFor="let tabField of tabFieldRow; trackBy: trackByFieldKey" [class]="getFieldColClass(tabField)">
+                  <!-- Component type -->
+                  <div *ngIf="tabField.type === 'component'">
+                    <dvs-proxy [component]="tabField.component" [inputs]="{ item: formData }"></dvs-proxy>
+                  </div>
+
+                  <!-- Regular field display -->
+                  <dynamic-field-display
+                    *ngIf="tabField.type !== 'component'"
+                    [field]="tabField"
+                    [value]="formData[tabField.key]"
+                    [titleStyle]="getTitleStyle(tabField)"
+                    [contentStyle]="getContentStyle(tabField)"
+                    (linkClick)="onLinkClickHandler($event.field, $event.value)"
+                    (imageError)="onImageErrorHandler($event.event, $event.field)"
+                  ></dynamic-field-display>
+                </div>
+              </div>
+            </div>
+          </p-tabPanel>
+        </p-tabView>
+      </div>
+    </div>
+  </div>
+</div>

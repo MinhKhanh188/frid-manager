@@ -1,0 +1,193 @@
+@media (max-width: 1399px) {
+    .date-range-container {
+        gap: 1rem !important;
+    }
+}
+
+.card {
+    position: relative;
+}
+
+.filter-action-bar {
+    background-color: rgb(244 247 237) !important;
+    border-top: 1px solid var(--table-bg-color-header-primary);
+    box-shadow: 0 -2px 8px 0 rgba(0, 0, 0, 0.03);
+    width: 100%;
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    border-radius: 1rem;
+    z-index: 1;
+
+    div:first-child {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    background: #f0f2e6;
+}
+
+@media (max-width: 500px) {
+    .filter-action-bar {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .customButton {
+        justify-content: center !important;
+    }
+}
+
+.card.card-border .table-filter {
+    max-height: 75vh;
+    overflow-y: auto;
+    padding-bottom: 4rem;
+}
+
+.filter-checkbox {
+    border: 1px solid var(--kt-input-border-color);
+    border-radius: 1.475rem;
+    background-color: #fff;
+    display: flex;
+    align-items: center;
+    padding: 0 1rem;
+    height: 42px;
+}
+
+:host(.filter-checkbox) ::ng-deep .p-checkbox .p-checkbox-box {
+    border-color: #e4e6ef !important;
+}
+
+.date-range {
+    width: 100%;
+}
+
+.date-range-container {
+    align-items: flex-start;
+}
+
+.date-range-container .p-calendar {
+    flex: 1;
+}
+
+.date-range-container .p-calendar .p-inputtext {
+    border-radius: var(--bs-border-radius) 0 0 var(--bs-border-radius);
+}
+
+.date-range-adjust {
+    width: calc(50% + 1.5rem) !important;
+}
+
+.col-6.date-range-adjust {
+    width: calc(50% + 1.5rem) !important;
+}
+
+@media (max-width: 767.98px) {
+    .date-range-container {
+        flex-direction: column;
+    }
+
+    .date-range-container .flex-fill {
+        width: calc(100% + 18px);
+    }
+
+    .date-range-adjust,
+    .col-6.date-range-adjust {
+        width: 100% !important;
+    }
+}
+
+.col-lg-3 {
+    height: auto !important;
+}
+
+@media (max-width: 500px) {
+    .customButton {
+        justify-content: center !important;
+    }
+
+    .date-range-container .flex-fill {
+        width: calc(100% + 18px);
+    }
+}
+
+/* Toggle Wrapper */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 68px; /* tăng theo tỷ lệ */
+    height: 36px; /* chiều cao mới */
+    left: 5px;
+}
+
+/* Hide default checkbox */
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+/* Slider background */
+.slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: #ccc;
+    transition: 0.3s;
+    border-radius: 36px; /* bo đủ theo height */
+}
+
+/* Circle */
+.slider:before {
+    content: '';
+    position: absolute;
+    height: 30px; /* 36 - padding(3+3) */
+    width: 30px;
+    left: 3px;
+    top: 3px;
+    background-color: white;
+    border-radius: 50%;
+    transition: 0.3s;
+}
+
+/* Checked */
+.switch input:checked + .slider {
+    background-color: var(--primary-color);
+}
+
+/* Move circle khi checked */
+.switch input:checked + .slider:before {
+    transform: translateX(32px); /* tính toán bên dưới */
+}
+
+/* Disabled */
+/* .switch input:disabled + .slider {
+    opacity: 0.6;
+    cursor: not-allowed;
+} */
+
+/* Validation */
+.is-invalid {
+    border-color: #dc3545 !important;
+    background-image: none !important;
+}
+
+:host::ng-deep .is-invalid .p-dropdown,
+:host::ng-deep .is-invalid .p-calendar .p-inputtext,
+:host::ng-deep .is-invalid .p-multiselect {
+    border-color: #dc3545 !important;
+}
+
+:host::ng-deep .is-invalid-label {
+    color: #dc3545 !important;
+}
+
+/* Disabled button cursor */
+.filter-action-bar button:disabled,
+.filter-action-bar button[disabled],
+button:disabled,
+button[disabled] {
+    cursor: not-allowed !important;
+    opacity: 0.6 !important;
+    pointer-events: auto !important;
+}

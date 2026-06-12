@@ -1,0 +1,123 @@
+[
+  {
+    "key": "attributes",
+    "label": "Attributes",
+    "data": "attributes",
+    "children": [
+      {
+        "key": "gender",
+        "label": "Gender",
+        "data": "gender",
+        "children": [
+          {
+            "key": "gender_male",
+            "label": "Male",
+            "data": { "value": "male" }
+          },
+          {
+            "key": "gender_female",
+            "label": "Female",
+            "data": { "value": "female" }
+          }
+        ]
+      },
+      {
+        "key": "ageGroup",
+        "label": "Age Group",
+        "data": "ageGroup",
+        "children": [
+          {
+            "key": "age_kid",
+            "label": "Kid",
+            "data": { "value": "kid" }
+          },
+          {
+            "key": "age_adult",
+            "label": "Adult",
+            "data": { "value": "adult" }
+          },
+          {
+            "key": "age_old",
+            "label": "Old person",
+            "data": { "value": "old" }
+          }
+        ]
+      },
+      {
+        "key": "clothingColor",
+        "label": "Clothing Color",
+        "data": "clothingColor",
+        "children": [
+          {
+            "key": "clothing_upper",
+            "label": "Upper: Blue",
+            "data": { "upper": "blue" }
+          },
+          {
+            "key": "clothing_lower",
+            "label": "Lower: Black",
+            "data": { "lower": "black" }
+          }
+        ]
+      },
+      {
+        "key": "hasHat",
+        "label": "Has Hat",
+        "data": "hasHat",
+        "children": [
+          {
+            "key": "hat_true",
+            "label": "Yes",
+            "data": { "value": true }
+          },
+          {
+            "key": "hat_false",
+            "label": "No",
+            "data": { "value": false }
+          }
+        ]
+      },
+      {
+        "key": "hasGlasses",
+        "label": "Has Glasses",
+        "data": "hasGlasses",
+        "children": [
+          {
+            "key": "glasses_true",
+            "label": "Yes",
+            "data": { "value": true }
+          },
+          {
+            "key": "glasses_false",
+            "label": "No",
+            "data": { "value": false }
+          }
+        ]
+      },
+      {
+        "key": "hasBag",
+        "label": "Has Bag",
+        "data": "hasBag",
+        "children": [
+          {
+            "key": "bag_backpack",
+            "label": "Backpack",
+            "data": { "value": true, "type": "backpack" }
+          }
+        ]
+      },
+      {
+        "key": "shoeColor",
+        "label": "Shoe Color",
+        "data": "shoeColor",
+        "children": [
+          {
+            "key": "shoe_white",
+            "label": "White",
+            "data": { "value": "white" }
+          }
+        ]
+      }
+    ]
+  }
+]

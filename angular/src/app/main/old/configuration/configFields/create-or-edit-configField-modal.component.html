@@ -1,0 +1,57 @@
+﻿<div bsModal #createOrEditModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="createOrEditModal" aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form *ngIf="active" #configFieldForm="ngForm" novalidate (ngSubmit)="save()" autocomplete="off">
+                <div class="modal-header">
+                    <h4 class="modal-title">
+                        <span *ngIf="configField.id">{{l("EditConfigField")}}</span>
+                        <span *ngIf="!configField.id">{{l("CreateNewConfigField")}}</span>
+                    </h4>                    
+                    
+                <button type="button" class="close" (click)="close()" aria-label="Close" [disabled]="saving">
+                     <span aria-hidden="true">&times;</span>
+                </button>
+             
+                    
+                </div>
+                <div class="modal-body">
+                 
+
+
+
+								<div class="form-group">
+									<label for="ConfigField_EntityName">{{l("EntityName")}} *</label>
+									<input type="text" #ConfigField_EntityName="ngModel" id="ConfigField_EntityName" class="form-control" [(ngModel)]="configField.entityName" name="EntityName"   minlength="0"  maxlength="100"  required/>
+								    <validation-messages [formCtrl]="ConfigField_EntityName"></validation-messages>
+								</div>
+					
+								<div class="form-group">
+									<label for="ConfigField_FieldName">{{l("FieldName")}} *</label>
+									<input type="text" #ConfigField_FieldName="ngModel" id="ConfigField_FieldName" class="form-control" [(ngModel)]="configField.fieldName" name="FieldName"   minlength="0"  maxlength="255"  required/>
+								    <validation-messages [formCtrl]="ConfigField_FieldName"></validation-messages>
+								</div>
+					
+								<div class="form-group">
+									<label for="ConfigField_Title">{{l("Title")}} *</label>
+									<input type="text" #ConfigField_Title="ngModel" id="ConfigField_Title" class="form-control" [(ngModel)]="configField.title" name="Title"   minlength="0"  maxlength="255"  required/>
+								    <validation-messages [formCtrl]="ConfigField_Title"></validation-messages>
+								</div>
+					
+								<div class="form-group">
+									<label for="ConfigField_DisplayOrder">{{l("DisplayOrder")}}</label>
+									<input type="number" #ConfigField_DisplayOrder="ngModel" id="ConfigField_DisplayOrder" class="form-control" [(ngModel)]="configField.displayOrder" name="DisplayOrder"    />
+									<validation-messages [formCtrl]="ConfigField_DisplayOrder"></validation-messages>
+								</div>
+					
+
+
+                </div>
+                <div class="modal-footer">
+                    <button [disabled]="saving" type="button" class="btn btn-default" (click)="close()">{{l("Cancel")}}</button>
+                    <button type="submit" class="btn btn-primary blue" [disabled]="!configFieldForm.form.valid" [buttonBusy]="saving" [busyText]="l('SavingWithThreeDot')"><i class="fa fa-save"></i> <span>{{l("Save")}}</span></button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>

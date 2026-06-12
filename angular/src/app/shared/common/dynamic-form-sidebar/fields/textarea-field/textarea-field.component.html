@@ -1,0 +1,29 @@
+<div class="mb-3">
+  <label [for]="field.key" class="form-label">
+    {{ getFieldLabel() }}
+    <span *ngIf="isRequired()" class="text-error">*</span>
+  </label>
+
+  <textarea
+    [id]="field.key"
+    [name]="field.key"
+    [placeholder]="getPlaceholder()"
+    [required]="isRequired()"
+    [disabled]="field.disabled || saving"
+    [minlength]="field.validation?.minLength"
+    [maxlength]="field.validation?.maxLength"
+    [(ngModel)]="internalValue"
+    (ngModelChange)="onValueChange($event)"
+    rows="4"
+    class="form-control"
+    #fieldControl="ngModel"
+  ></textarea>
+
+  <p *ngIf="field.description" class="text-muted">
+    {{ getDescription() }}
+  </p>
+
+  <p *ngIf="getError()" class="text-danger">
+    {{ getError() }}
+  </p>
+</div>

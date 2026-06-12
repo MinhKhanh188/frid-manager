@@ -1,0 +1,147 @@
+# Project ignore file
+
+###############################################################################
+# ASP.NET Core / .NET
+###############################################################################
+
+# Build output
+[Bb]in/
+[Oo]bj/
+out/
+build/
+artifacts/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.vsp
+*.vspx
+*.sap
+
+# NuGet
+*.nupkg
+*.snupkg
+**/packages/*
+!**/packages/build/
+.nuget/
+nuget.config
+
+# Rider / JetBrains
+.idea/
+*.DotSettings.user
+
+# MSTest / test results
+TestResults/
+[Tt]est[Rr]esult*/
+*.trx
+
+# Publish / deployment output
+[Pp]ublish/
+[Pp]ublish[Oo]utput/
+PublishProfiles/
+
+# ASP.NET Core environment-specific files
+appsettings.Production.json
+appsettings.Staging.json
+
+# dotnet tools
+.dotnet/
+
+# Roslyn analyzers
+.generated/
+
+# Coverage
+coverage/
+*.coverage
+*.coveragexml
+lcov.info
+
+###############################################################################
+# Angular / Node.js / npm / yarn
+###############################################################################
+
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build output
+angular/dist/
+angular/.angular/cache/
+angular/tmp/
+
+# Environment files (keep .env.example, ignore actual secrets)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Package lock (choose one: keep yarn.lock OR package-lock.json, not both)
+# Uncomment the one you don't use:
+# yarn.lock
+# package-lock.json
+
+# Angular CLI cache
+.angular/
+
+# TypeScript incremental compilation
+*.tsbuildinfo
+
+###############################################################################
+# Logs
+###############################################################################
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+###############################################################################
+# OS & Editor
+###############################################################################
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# VSCode
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+###############################################################################
+# Secrets & sensitive files
+###############################################################################
+*.pfx
+*.p12
+*.key
+*.pem
+*.cer
+secrets.json
+*secrets*.json
+*.env
+
+###############################################################################
+# Docker
+###############################################################################
+docker-compose.override.yml
+
+scratch/
+
+

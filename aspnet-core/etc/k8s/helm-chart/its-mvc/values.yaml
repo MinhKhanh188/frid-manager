@@ -1,0 +1,10 @@
+﻿global:
+  wwwDomain: its-www
+  wwwUrl: "https://its-www"
+  nginxProxyBufferSize: "32k"
+  nginxProxyBuffersNumber: "8"
+  defaultConnString: "Server=anz-sql,1433;Database=ITSDb;User ID=sa;Password=123qweX."
+www:
+  containerImage: "its-mvc"
+dbmigrator:
+  containerImage: "its-migrator"

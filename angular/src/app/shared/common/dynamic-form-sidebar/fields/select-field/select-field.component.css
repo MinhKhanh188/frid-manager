@@ -1,0 +1,34 @@
+/* Select Field Component Styles */
+:host {
+    display: block;
+    width: 100%;
+}
+
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: var(--text-color);
+}
+
+.text-error {
+    color: #dc3545;
+}
+
+.text-danger {
+    color: #dc3545;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+:host ::ng-deep p-dropdown {
+    width: 100%;
+}
+
+:host ::ng-deep .p-dropdown {
+    width: 100%;
+}
+
+:host ::ng-deep .p-dropdown.ng-invalid.ng-touched .p-dropdown-trigger,
+:host ::ng-deep .p-dropdown.ng-invalid.ng-touched .p-dropdown-label {
+    border-color: #dc3545;
+}

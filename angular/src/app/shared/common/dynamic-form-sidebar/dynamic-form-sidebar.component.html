@@ -1,0 +1,1091 @@
+<p-sidebar
+  #sidebar
+  [(visible)]="visible"
+  [position]="position"
+  [styleClass]="'dynamic-form-sidebar p-sidebar-lg form-construction ' + styleClass"
+  [modal]="true"
+  [dismissible]="!saving"
+  [closeOnEscape]="!saving"
+  [blockScroll]="true"
+  [showCloseIcon]="false"
+  (onHide)="onHide()"
+>
+  <ng-template pTemplate="header">
+    <div class="d-flex justify-content-between align-items-center w-100 p-2">
+      <h4 class="mb-0 font-semibold text-xl">
+        {{ getTitle() }}
+      </h4>
+      <div class="d-flex">
+        <button type="button" class="btn-close" (click)="cancel()" aria-label="Close" [disabled]="saving"></button>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template pTemplate="content">
+    <ng-container *ngIf="config?.contentTemplate">
+      <ng-container *ngTemplateOutlet="config.contentTemplate; context: { data: config.data }"> </ng-container>
+    </ng-container>
+    <div class="dynamic-form-content" *ngIf="config && config.fields && !config.contentTemplate">
+      <form #dynamicForm="ngForm" (ngSubmit)="onSubmit()" class="form-body p-4 mt-2" autocomplete="off" novalidate>
+        <!-- Dynamic Fields with Row/Column Layout -->
+        <div *ngFor="let row of getFieldsByRows(); let rowIndex = index; trackBy: trackByRowIndex" class="row mb-3">
+          <div *ngFor="let field of row; trackBy: trackByFieldKey" [class]="getFieldColClass(field)">
+            <div [class.hidden-field]="field.hidden">
+              <!-- Text Input -->
+              <div *ngIf="(isFieldVisible(field) && field.type === 'text') || field.type === 'email'" class="mb-3">
+                <label [for]="field.key" class="form-label">
+                  {{ getFieldLabel(field) }}
+                  <span *ngIf="isFieldRequired(field)" class="text-error">*</span>
+                </label>
+                <input
+                  [id]="field.key"
+                  [name]="field.key"
+                  [type]="field.type"
+                  [placeholder]="getFieldPlaceholder(field)"
+                  [required]="isFieldRequired(field)"
+                  [disabled]="field.disabled || saving"
+                  [minlength]="field.validation?.minLength"
+                  [maxlength]="field.validation?.maxLength"
+                  [pattern]="field.validation?.pattern"
+                  [(ngModel)]="formData[field.key]"
+                  (ngModelChange)="onFieldChange(field.key, $event)"
+                  (blur)="onDone(field.key, formData[field.key])"
+                  class="form-control"
+                  [readOnly]="field.validation?.readonlyInput"
+                  #fieldControl="ngModel"
+                />
+
+                <p *ngIf="field.description" class="text-muted">{{ getFieldDescription(field) }}</p>
+                <p *ngIf="getFieldError(field)" class="text-danger">{{ getFieldError(field) }}</p>
+              </div>
+
+              <!-- Number Input -->
+              <div *ngIf="isFieldVisible(field) && field.type === 'number'" class="mb-3">
+                <label [for]="field.key" class="form-label">
+                  {{ getFieldLabel(field) }}
+                  <span *ngIf="isFieldRequired(field)" class="text-error">*</span>
+                </label>
+                <input
+                  [id]="field.key"
+                  [name]="field.key"
+                  type="number"
+                  [placeholder]="getFieldPlaceholder(field)"
+                  [required]="isFieldRequired(field)"
+                  [disabled]="field.disabled || saving"
+                  [min]="field.validation?.min"
+                  [max]="field.validation?.max"
+                  [step]="field.validation?.integerOnly ? 1 : null"
+                  [(ngModel)]="formData[field.key]"
+                  (ngModelChange)="onFieldChange(field.key, $event)"
+                  (keydown)="onNumberKeyDown($event, field)"
+                  (paste)="onNumberPaste($event, field)"
+                  class="form-control"
+                  #fieldControl="ngModel"
+                />
+
+                <p *ngIf="field.description" class="text-muted">{{ getFieldDescription(field) }}</p>
+                <p *ngIf="getFieldError(field)" class="text-danger">{{ getFieldError(field) }}</p>
+              </div>
+
+              <!-- Textarea -->
+              <div *ngIf="field.type === 'textarea'" class="mb-3">
+                <label [for]="field.key" class="form-label">
+                  {{ getFieldLabel(field) }}
+                  <span *ngIf="isFieldRequired(field)" class="text-error">*</span>
+                </label>
+                <textarea
+                  [id]="field.key"
+                  [name]="field.key"
+                  [placeholder]="getFieldPlaceholder(field)"
+                  [required]="isFieldRequired(field)"
+                  [disabled]="field.disabled || saving"
+                  [minlength]="field.validation?.minLength"
+                  [maxlength]="field.validation?.maxLength"
+                  [(ngModel)]="formData[field.key]"
+                  (ngModelChange)="onFieldChange(field.key, $event)"
+                  rows="4"
+                  class="form-control"
+                  #fieldControl="ngModel"
+                  [pattern]="field.validation?.pattern"
+                  [attr.pattern]="field.validation?.pattern"
+                >
+                </textarea>
+
+                <p *ngIf="field.description" class="text-muted">{{ getFieldDescription(field) }}</p>
+                <p *ngIf="getFieldError(field)" class="text-danger">{{ getFieldError(field) }}</p>
+              </div>
+
+              <!-- Select Dropdown -->
+              <div *ngIf="isFieldVisible(field) && field.type === 'select'" class="mb-3">
+                <label [for]="field.key" class="form-label">
+                  {{ getFieldLabel(field) }}
+                  <span *ngIf="isFieldRequired(field)" class="text-error">*</span>
+                </label>
+
+                <!-- Lazy Load Dropdown -->
+                <ng-container *ngIf="field.dropdownConfig?.lazyLoad">
+                  <p-dropdown
+                    [inputId]="field.key"
+                    [name]="field.key"
+                    [options]="getDropdownOptions(field.key)"
+                    [placeholder]="getFieldPlaceholder(field) || l('Choose')"
+                    [required]="isFieldRequired(field)"
+                    [disabled]="field.disabled || saving"
+                    [(ngModel)]="formData[field.key]"
+                    (onChange)="onFieldChange(field.key, $event.value)"
+                    optionLabel="label"
+                    optionValue="value"
+                    [showClear]="true"
+                    [styleClass]="field.styleClass || 'w-100'"
+                    [panelStyleClass]="field.panelStyleClass"
+                    appendTo="body"
+                    [filter]="true"
+                    [virtualScroll]="true"
+                    [virtualScrollItemSize]="38"
+                    [lazy]="true"
+                    (onFilter)="onFilterInputChange(field.key, $event)"
+                    (onShow)="onDropdownShow(field.key)"
+                    (onHide)="onDropdownHide(field.key)"
+                    (onLazyLoad)="onVirtualScrollLazyLoad(field.key, $event)"
+                    #fieldControl="ngModel"
+                  >
+                  </p-dropdown>
+                </ng-container>
+
+                <!-- Standard Dropdown (non-lazy) -->
+                <ng-container *ngIf="!field.dropdownConfig?.lazyLoad">
+                  <p-dropdown
+                    [inputId]="field.key"
+                    [name]="field.key"
+                    [options]="field.options || []"
+                    [placeholder]="getFieldPlaceholder(field) || l('Choose')"
+                    [required]="isFieldRequired(field)"
+                    [disabled]="field.disabled || saving"
+                    [(ngModel)]="formData[field.key]"
+                    (onChange)="onFieldChange(field.key, $event.value)"
+                    optionLabel="label"
+                    optionValue="value"
+                    [showClear]="true"
+                    [styleClass]="field.styleClass || 'w-100'"
+                    [panelStyleClass]="field.panelStyleClass"
+                    appendTo="body"
+                    (onShow)="onDropdownShow(field.key)"
+                    (onHide)="onDropdownHide(field.key)"
+                    #fieldControl="ngModel"
+                    [filter]="field.allowSearch"
+                  >
+                  </p-dropdown>
+                </ng-container>
+
+                <p *ngIf="field.description" class="text-muted">{{ getFieldDescription(field) }}</p>
+                <p *ngIf="getFieldError(field)" class="text-danger">{{ getFieldError(field) }}</p>
+              </div>
+
+              <!-- MultiSelect Dropdown -->
+              <div *ngIf="isFieldVisible(field) && field.type === 'multiselect'" class="mb-3">
+                <label [for]="field.key" class="form-label">
+                  {{ getFieldLabel(field) }}
+                  <span *ngIf="isFieldRequired(field)" class="text-error">*</span>
+                </label>
+                <ng-container *ngIf="field.dropdownConfig?.lazyLoad">
+                  <p-multiSelect
+                    [inputId]="field.key"
+                    [name]="field.key"
+                    [options]="getDropdownOptions(field.key)"
+                    [placeholder]="getFieldPlaceholder(field) || l('Choose')"
+                    [required]="isFieldRequired(field)"
+                    [disabled]="field.disabled || saving"
+                    [(ngModel)]="formData[field.key]"
+                    optionLabel="label"
+                    optionValue="value"
+                    [showClear]="field.multiSelectConfig?.showClear !== false"
+                    [filter]="true"
+                    [display]="field.multiSelectConfig?.display || 'comma'"
+                    [maxSelectedLabels]="field.multiSelectConfig?.maxSelectedLabels || 3"
+                    styleClass="w-100"
+                    appendTo="body"
+                    [virtualScroll]="true"
+                    [virtualScrollItemSize]="38"
+                    [lazy]="true"
+                    (onFilter)="onFilterInputChange(field.key, $event)"
+                    (onClick)="onDropdownShow(field.key)"
+                    (onBlur)="onDropdownHide(field.key)"
+                    (onLazyLoad)="onVirtualScrollLazyLoad(field.key, $event)"
+                    #fieldControl="ngModel"
+                  >
+                  </p-multiSelect>
+                </ng-container>
+
+                <ng-container *ngIf="!field.dropdownConfig?.lazyLoad">
+                  <p-multiSelect
+                    [inputId]="field.key"
+                    [name]="field.key"
+                    [options]="field.options || []"
+                    [placeholder]="getFieldPlaceholder(field) || l('Choose')"
+                    [required]="isFieldRequired(field)"
+                    [disabled]="field.disabled || saving"
+                    [(ngModel)]="formData[field.key]"
+                    optionLabel="label"
+                    optionValue="value"
+                    [showClear]="field.multiSelectConfig?.showClear !== false"
+                    [filter]="field.multiSelectConfig?.filter !== false"
+                    [display]="field.multiSelectConfig?.display || 'comma'"
+                    [maxSelectedLabels]="field.multiSelectConfig?.maxSelectedLabels || 3"
+                    styleClass="w-100"
+                    appendTo="body"
+                    #fieldControl="ngModel"
+                  >
+                  </p-multiSelect>
+                </ng-container>
+
+                <p *ngIf="field.description" class="text-muted">{{ getFieldDescription(field) }}</p>
+                <p *ngIf="getFieldError(field)" class="text-danger">{{ getFieldError(field) }}</p>
+              </div>
+
+              <!-- Date Input -->
+              <div *ngIf="isFieldVisible(field) && field.type === 'date'" class="mb-3">
+                <label [for]="field.key" class="form-label">
+                  {{ getFieldLabel(field) }}
+                  <span *ngIf="isFieldRequired(field)" class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                  <p-calendar
+                    class="w-100"
+                    [inputId]="field.key"
+                    [name]="field.key"
+                    [placeholder]="getFieldPlaceholder(field) || l('SelectDate')"
+                    [required]="isFieldRequired(field)"
+                    [disabled]="field.disabled || saving"
+                    [(ngModel)]="formData[field.key]"
+                    (ngModelChange)="onFieldChange(field.key, $event)"
+                    dateFormat="dd/mm/yy"
+                    [showTime]="false"
+                    [hourFormat]="24"
+                    dataType="string"
+                    [monthNavigator]="true"
+                    [yearNavigator]="true"
+                    [showSeconds]="false"
+                    [maxDate]="field.validation?.maxDate"
+                    [minDate]="field.validation?.minDate"
+                    appCalendarInput
+                    [readonlyInput]="field.validation?.readonlyInput"
+                    appendTo="body"
+                    #fieldControl="ngModel"
+                    yearRange="1900:2100"
+                  >
+                  </p-calendar>
+                  <span class="input-group-text ps-3"><i class="fa fa-calendar fs-5"></i></span>
+                </div>
+
+                <p *ngIf="field.description" class="text-muted">{{ getFieldDescription(field) }}</p>
+                <p *ngIf="getFieldError(field)" class="text-danger">{{ getFieldError(field) }}</p>
+              </div>
+
+              <!-- Time Input -->
+              <div *ngIf="isFieldVisible(field) && field.type === 'datetime'" class="mb-3">
+                <label [for]="field.key" class="form-label">
+                  {{ getFieldLabel(field) }}
+                  <span *ngIf="isFieldRequired(field)" class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                  <p-calendar
+                    class="w-100"
+                    [inputId]="field.key"
+                    [name]="field.key"
+                    [placeholder]="getFieldPlaceholder(field) || l('SelectDate')"
+                    [required]="isFieldRequired(field)"
+                    [disabled]="field.disabled || saving"
+                    [(ngModel)]="formData[field.key]"
+                    (ngModelChange)="onFieldChange(field.key, $event)"
+                    dateFormat="dd/mm/yy"
+                    [showTime]="true"
+                    [hourFormat]="24"
+                    [showSeconds]="false"
+                    [monthNavigator]="true"
+                    [yearNavigator]="true"
+                    [maxDate]="field.validation?.maxDate"
+                    [minDate]="field.validation?.minDate"
+                    appCalendarInput
+                    [readonlyInput]="field.validation?.readonlyInput"
+                    appendTo="body"
+                    #fieldControl="ngModel"
+                    yearRange="1900:2100"
+                  >
+                  </p-calendar>
+                  <span class="input-group-text ps-3"><i class="fa fa-calendar fs-5"></i></span>
+                </div>
+
+                <p *ngIf="field.description" class="text-muted">{{ getFieldDescription(field) }}</p>
+                <p *ngIf="getFieldError(field)" class="text-danger">{{ getFieldError(field) }}</p>
+              </div>
+
+              <!-- Time Input -->
+              <div *ngIf="isFieldVisible(field) && field.type === 'time'" class="mb-3">
+                <label [for]="field.key" class="form-label">
+                  {{ getFieldLabel(field) }}
+                  <span *ngIf="isFieldRequired(field)" class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                  <p-calendar
+                    class="w-100"
+                    [name]="field.key"
+                    [placeholder]="getFieldPlaceholder(field)"
+                    [required]="isFieldRequired(field)"
+                    [disabled]="field.disabled || saving"
+                    [(ngModel)]="formData[field.key]"
+                    (ngModelChange)="onFieldChange(field.key, $event)"
+                    [showIcon]="false"
+                    [timeOnly]="true"
+                    yearRange="1900:2100"
+                  >
+                  </p-calendar>
+                  <span class="input-group-text ps-3"><i class="pi pi-clock fs-5"></i></span>
+                </div>
+
+                <p *ngIf="field.description" class="text-muted">{{ getFieldDescription(field) }}</p>
+                <p *ngIf="getFieldError(field)" class="text-danger">{{ getFieldError(field) }}</p>
+              </div>
+
+              <!-- Checkbox -->
+              <div *ngIf="isFieldVisible(field) && field.type === 'checkbox'" class="mb-3">
+                <label class="form-label" [for]="field.key">
+                  {{ getFieldLabel(field) }}
+                  <span *ngIf="isFieldRequired(field)" class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                  <label class="switch">
+                    <input
+                      type="checkbox"
+                      [id]="field.key"
+                      [name]="field.key"
+                      [(ngModel)]="formData[field.key]"
+                      (ngModelChange)="onFieldChange(field.key, $event)"
+                      [disabled]="field.disabled || saving"
+                      class="form-control"
+                    />
+                    <span class="slider round"></span>
+                  </label>
+                  <p class="status-line form-label">
+                    {{
+                      formData[field.key] ? l(field.checkboxStatues?.[0] ?? 'DisplayActive') : l(field.checkboxStatues?.[1] ?? 'DisplayInActive')
+                    }}
+                  </p>
+                </div>
+                <p *ngIf="field.description" class="text-muted d-block mt-1">{{ getFieldDescription(field) }}</p>
+              </div>
+
+              <!-- Radio Group -->
+              <div *ngIf="isFieldVisible(field) && field.type === 'radio'" class="mb-3">
+                <label class="form-label"
+                  >{{ getFieldLabel(field) }} <span *ngIf="isFieldRequired(field)" class="text-danger">*</span>
+                </label>
+                <div class="d-flex flex-wrap gap-3">
+                  <ng-container *ngFor="let option of field.options; trackBy: trackByOptionValue">
+                    <p-radioButton
+                      [name]="field.key"
+                      [(ngModel)]="formData[field.key]"
+                      [required]="isFieldRequired(field)"
+                      [disabled]="field.disabled || saving"
+                      class="p-element"
+                      [inputId]="field.key + '_' + option.value"
+                      [value]="option.value"
+                      (ngModelChange)="onFieldChange(field.key, $event)"
+                    >
+                    </p-radioButton>
+                    <label [for]="field.key + '_' + option.value" class="ms-2 cursor-pointer">{{ option.label }}</label>
+                  </ng-container>
+                </div>
+                <p *ngIf="field.description" class="text-muted d-block mt-1">{{ getFieldDescription(field) }}</p>
+                <p *ngIf="getFieldError(field)" class="text-danger">{{ getFieldError(field) }}</p>
+              </div>
+
+              <!-- Form Array -->
+              <div *ngIf="isFieldVisible(field) && field.type === 'array'" class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <label class="form-label mb-0">
+                    {{ getFieldLabel(field) }}
+                    <span *ngIf="isFieldRequired(field)" class="text-danger">*</span>
+                  </label>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-primary"
+                    (click)="addArrayItem(field)"
+                    [disabled]="!canAddArrayItem(field) || saving"
+                  >
+                    <i class="fa fa-plus me2"></i>{{ field.arrayConfig?.addButtonLabel || l('Add') }}
+                  </button>
+                </div>
+
+                <div *ngFor="let item of getArrayItems(field); let i = index; trackBy: trackByArrayIndex" class="card array-item-card mb-2">
+                  <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                      <h6 class="mb-0" *ngIf="field.arrayConfig?.showIndex !== false">{{ getFieldLabel(field) }} {{ i + 1 }}</h6>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-danger"
+                        (click)="removeArrayItem(field, i)"
+                        [disabled]="!canRemoveArrayItem(field) || saving"
+                      >
+                        <i class="fa fa-trash me-1"></i>
+                        {{ field.arrayConfig?.removeButtonLabel || l('Remove') }}
+                      </button>
+                    </div>
+
+                    <div class="row">
+                      <div
+                        *ngFor="let arrayField of field.arrayConfig?.fields; trackBy: trackByFieldKey"
+                        [class]="getFieldColClass(arrayField)"
+                      >
+                        <!-- Array Text Input -->
+                        <div *ngIf="arrayField.type === 'text' || arrayField.type === 'email'" class="mb-3">
+                          <label [for]="getArrayFieldKey(field.key, i, arrayField.key)" class="form-label">
+                            {{ getFieldLabel(arrayField) }}
+                            <span *ngIf="isFieldRequired(arrayField)" class="text-danger">*</span>
+                          </label>
+                          <input
+                            [id]="getArrayFieldKey(field.key, i, arrayField.key)"
+                            [name]="getArrayFieldKey(field.key, i, arrayField.key)"
+                            [type]="arrayField.type"
+                            [placeholder]="getFieldPlaceholder(arrayField)"
+                            [required]="isFieldRequired(arrayField)"
+                            [disabled]="arrayField.disabled || saving"
+                            [(ngModel)]="formData[field.key][i][arrayField.key]"
+                            class="form-control"
+                          />
+                          <p *ngIf="arrayField.description" class="text-muted">{{ getFieldDescription(arrayField) }}</p>
+                          <p *ngIf="getArrayFieldError(field.key, i, arrayField)" class="text-danger">
+                            {{ getArrayFieldError(field.key, i, arrayField) }}
+                          </p>
+                        </div>
+
+                        <!-- Array Number Input -->
+                        <div *ngIf="arrayField.type === 'number'" class="mb-3">
+                          <label [for]="getArrayFieldKey(field.key, i, arrayField.key)" class="form-label">
+                            {{ getFieldLabel(arrayField) }}
+                            <span *ngIf="isFieldRequired(arrayField)" class="text-danger">*</span>
+                          </label>
+                          <input
+                            [id]="getArrayFieldKey(field.key, i, arrayField.key)"
+                            [name]="getArrayFieldKey(field.key, i, arrayField.key)"
+                            type="number"
+                            [placeholder]="getFieldPlaceholder(arrayField)"
+                            [required]="isFieldRequired(arrayField)"
+                            [disabled]="arrayField.disabled || saving"
+                            [min]="arrayField.validation?.min"
+                            [max]="arrayField.validation?.max"
+                            [(ngModel)]="formData[field.key][i][arrayField.key]"
+                            class="form-control"
+                          />
+                          <p *ngIf="arrayField.description" class="text-muted">{{ getFieldDescription(arrayField) }}</p>
+                          <p *ngIf="getArrayFieldError(field.key, i, arrayField)" class="text-danger">
+                            {{ getArrayFieldError(field.key, i, arrayField) }}
+                          </p>
+                        </div>
+
+                        <!-- Array Select -->
+                        <div *ngIf="arrayField.type === 'select'" class="mb-3">
+                          <label [for]="getArrayFieldKey(field.key, i, arrayField.key)" class="form-label">
+                            {{ getFieldLabel(arrayField) }}
+                            <span *ngIf="isFieldRequired(arrayField)" class="text-danger">*</span>
+                          </label>
+                          <p-dropdown
+                            [inputId]="getArrayFieldKey(field.key, i, arrayField.key)"
+                            [name]="getArrayFieldKey(field.key, i, arrayField.key)"
+                            [options]="arrayField.options || []"
+                            [(ngModel)]="formData[field.key][i][arrayField.key]"
+                            [placeholder]="getFieldPlaceholder(arrayField)"
+                            [disabled]="arrayField.disabled || saving"
+                            [filter]="arrayField.allowSearch"
+                            [showClear]="true"
+                            optionLabel="label"
+                            optionValue="value"
+                            styleClass="w-100"
+                          >
+                          </p-dropdown>
+                          <p *ngIf="arrayField.description" class="text-muted">{{ getFieldDescription(arrayField) }}</p>
+                          <p *ngIf="getArrayFieldError(field.key, i, arrayField)" class="text-danger">
+                            {{ getArrayFieldError(field.key, i, arrayField) }}
+                          </p>
+                        </div>
+
+                        <!-- Array Textarea -->
+                        <div *ngIf="arrayField.type === 'textarea'" class="mb-3">
+                          <label [for]="getArrayFieldKey(field.key, i, arrayField.key)" class="form-label">
+                            {{ getFieldLabel(arrayField) }}
+                            <span *ngIf="isFieldRequired(arrayField)" class="text-danger">*</span>
+                          </label>
+                          <textarea
+                            [id]="getArrayFieldKey(field.key, i, arrayField.key)"
+                            [name]="getArrayFieldKey(field.key, i, arrayField.key)"
+                            [placeholder]="getFieldPlaceholder(arrayField)"
+                            [required]="isFieldRequired(arrayField)"
+                            [disabled]="arrayField.disabled || saving"
+                            [(ngModel)]="formData[field.key][i][arrayField.key]"
+                            rows="3"
+                            class="form-control"
+                          >
+                          </textarea>
+                          <p *ngIf="arrayField.description" class="text-muted">{{ getFieldDescription(arrayField) }}</p>
+                          <p *ngIf="getArrayFieldError(field.key, i, arrayField)" class="text-danger">
+                            {{ getArrayFieldError(field.key, i, arrayField) }}
+                          </p>
+                        </div>
+
+                        <!-- Array Date -->
+                        <div *ngIf="arrayField.type === 'date'" class="mb-3">
+                          <label [for]="getArrayFieldKey(field.key, i, arrayField.key)" class="form-label">
+                            {{ getFieldLabel(arrayField) }}
+                            <span *ngIf="isFieldRequired(arrayField)" class="text-danger">*</span>
+                          </label>
+                          <div class="input-group">
+                            <p-calendar
+                              class="w-100"
+                              [inputId]="getArrayFieldKey(field.key, i, arrayField.key)"
+                              [name]="getArrayFieldKey(field.key, i, arrayField.key)"
+                              [placeholder]="getFieldPlaceholder(arrayField) || l('SelectDate')"
+                              [required]="isFieldRequired(arrayField)"
+                              [disabled]="arrayField.disabled || saving"
+                              [(ngModel)]="formData[field.key][i][arrayField.key]"
+                              dateFormat="dd/mm/yy"
+                              [showTime]="false"
+                              [hourFormat]="24"
+                              dataType="string"
+                              [monthNavigator]="true"
+                              [yearNavigator]="true"
+                              [showSeconds]="false"
+                              [maxDate]="arrayField.validation?.maxDate"
+                              [minDate]="arrayField.validation?.minDate"
+                              appCalendarInput
+                              [readonlyInput]="arrayField.validation?.readonlyInput"
+                              appendTo="body"
+                              yearRange="1900:2100"
+                            >
+                            </p-calendar>
+                            <span class="input-group-text ps-3"><i class="fa fa-calendar fs-5"></i></span>
+                          </div>
+                          <p *ngIf="arrayField.description" class="text-muted">{{ getFieldDescription(arrayField) }}</p>
+                          <p *ngIf="getArrayFieldError(field.key, i, arrayField)" class="text-danger">
+                            {{ getArrayFieldError(field.key, i, arrayField) }}
+                          </p>
+                        </div>
+
+                        <!-- Array File Upload -->
+                        <div *ngIf="arrayField.type === 'file'" class="mb-3">
+                          <label class="form-label">
+                            {{ getFieldLabel(arrayField) }}
+                            <span *ngIf="isFieldRequired(arrayField)" class="text-danger">*</span>
+                          </label>
+
+                          <!-- Hidden real file input with unique ID -->
+                          <input
+                            type="file"
+                            [id]="'file_' + field.key + '_' + i + '_' + arrayField.key"
+                            [name]="getArrayFieldKey(field.key, i, arrayField.key)"
+                            [attr.accept]="arrayField.fileConfig?.acceptedTypes || '*/*'"
+                            [disabled]="arrayField.disabled || saving"
+                            (change)="onArrayFileChange(field.key, i, arrayField.key, $event)"
+                            class="file-input-hidden"
+                          />
+
+                          <button
+                            type="button"
+                            class="btn btn-outline-default w-100 upload-button"
+                            (click)="triggerFileInput('file_' + field.key + '_' + i + '_' + arrayField.key)"
+                            [disabled]="arrayField.disabled || saving"
+                          >
+                            <i class="fas fa-upload me-2"></i>
+                            {{ 'ChooseUploadFile' | localize }}
+                          </button>
+
+                          <!-- Preview Image -->
+                          <div
+                            *ngIf="
+                              arrayField.fileConfig?.showPreview &&
+                              (formData[field.key][i][arrayField.key + '_preview'] ||
+                                (formData[field.key][i][arrayField.key] && isImageFile(formData[field.key][i][arrayField.key])))
+                            "
+                            class="file-preview-center mt-3 text-center"
+                          >
+                            <p-image
+                              [src]="formData[field.key][i][arrayField.key + '_preview'] || formData[field.key][i][arrayField.key]"
+                              width="200"
+                              [preview]="true"
+                              (onImageError)="onFileImageError($event, formData[field.key][i][arrayField.key])"
+                            />
+                          </div>
+
+                          <!-- Show file info -->
+
+                          <div *ngIf="formData[field.key][i][arrayField.key + '_fileName']" class="selected-file mt-2 p-2 bg-light rounded">
+                            <div class="d-flex align-items-center justify-content-between">
+                              <div class="d-flex align-items-center flex-grow-1">
+                                <i class="fas fa-file me-2 text-primary"></i>
+                                <span class="text-truncate">{{ formData[field.key][i][arrayField.key + '_fileName'] }}</span>
+                              </div>
+                              <button
+                                type="button"
+                                class="btn btn-sm btn-outline-danger ms-2"
+                                (click)="onArrayFileRemoved(field.key, i, arrayField.key)"
+                              >
+                                <i class="fas fa-times"></i>
+                              </button>
+                            </div>
+                          </div>
+
+                          <p *ngIf="arrayField.description" class="text-muted d-block mt-1">{{ getFieldDescription(arrayField) }}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <p *ngIf="field.description" class="text-muted">{{ getFieldDescription(field) }}</p>
+                <p *ngIf="getFieldError(field)" class="text-danger">{{ getFieldError(field) }}</p>
+              </div>
+
+              <!-- File Upload -->
+              <div *ngIf="isFieldVisible(field) && field.type === 'file'" class="mb-3">
+                <label class="form-label">
+                  {{ getFieldLabel(field) }}
+                  <span *ngIf="isFieldRequired(field)" class="text-danger">*</span>
+                </label>
+
+                <!-- Hidden real file input -->
+                <input
+                  type="file"
+                  [id]="field.key"
+                  [name]="field.key"
+                  [attr.accept]="field.fileConfig?.acceptedTypes || '*/*'"
+                  [required]="isFieldRequired(field)"
+                  [disabled]="field.disabled || saving"
+                  (change)="onFileChange(field, $event)"
+                  class="file-input-hidden"
+                  #fileInput
+                />
+                <p *ngIf="getFileRequiredError(field)" class="text-danger">{{ getFileRequiredError(field) }}</p>
+                <input
+                  type="hidden"
+                  *ngIf="isFieldRequired(field)"
+                  [name]="field.key + '__proxy'"
+                  [required]="isFieldRequired(field)"
+                  [ngModel]="fileRequiredProxy(field)"
+                  #fileReqCtrl="ngModel"
+                />
+                <button
+                  type="button"
+                  class="btn btn-outline-default w-100 upload-button"
+                  (click)="fileInput.click()"
+                  [disabled]="field.disabled || saving"
+                >
+                  <i class="fas fa-upload me-2"></i>
+                  {{ 'ChooseUploadFile' | localize }}
+                </button>
+
+                <!-- Preview Image or PDF -->
+                <div *ngIf="field.fileConfig?.showPreview && getFilePreview(field)" class="file-preview-center mt-3">
+                  <!-- Show image preview -->
+                  <div *ngIf="isImageFile(field)" class="text-center">
+                    <p-image
+                      [src]="getFilePreview(field)"
+                      width="200"
+                      [preview]="fileData[field.key]?.preview ?? true"
+                      (onImageError)="onFileImageError($event, field)"
+                    />
+                  </div>
+
+                  <!-- Show PDF preview link -->
+                  <div *ngIf="isPdfFile(field) && !isImageFile(field)" class="text-center">
+                    <a [href]="getFilePreview(field)" target="_blank" class="btn btn-outline-danger">
+                      <i class="fas fa-file-pdf me-2"></i>
+                      {{ 'ViewPDF' | localize }}
+                    </a>
+                  </div>
+
+                  <!-- Show other file types with download link -->
+                  <div *ngIf="!isImageFile(field) && !isPdfFile(field) && getFileTypeInfo(field)" class="text-center">
+                    <a [href]="getFilePreview(field)" target="_blank" download class="btn btn-outline-secondary">
+                      <i class="fas {{ getFileTypeInfo(field).icon }} me-2 {{ getFileTypeInfo(field).color }}"></i>
+                      {{ 'Download' | localize }} {{ getFileTypeInfo(field).label }}
+                    </a>
+                  </div>
+                </div>
+
+                <div *ngIf="fileInput.files?.length" class="selected-file mt-2 p-2 bg-light rounded">
+                  <div class="d-flex align-items-center">
+                    <i
+                      class="fas {{ getFileTypeInfo(field)?.icon || 'fa-file' }} {{ getFileTypeInfo(field)?.color || 'text-primary' }} me-2"
+                    ></i>
+                    <span class="p text-truncate">{{ fileInput.files[0]?.name }}</span>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-outline-danger mt-2" (click)="fileInput.value = ''; onFileRemoved(field)">
+                    <i class="fas fa-times me-1"></i>
+                    {{ 'Delete' | localize }}
+                  </button>
+                </div>
+
+                <p *ngIf="field.description" class="text-muted d-block mt-1">{{ getFieldDescription(field) }}</p>
+                <p *ngIf="getFieldError(field)" class="text-danger">{{ getFieldError(field) }}</p>
+              </div>
+
+              <!-- Template field: render arbitrary template inside the form grid -->
+              <div *ngIf="isFieldVisible(field) && field.type === 'template' && field.template" class="mb-3">
+                <ng-container *ngTemplateOutlet="field.template; context: { data: formData }"></ng-container>
+              </div>
+
+              <!-- Inline Tabs -->
+              <div *ngIf="field.type === 'tabs' && field.inlineTabs?.tabs?.length > 0" class="mb-3">
+                <div class="inline-tabs-container mb-5">
+                  <div class="gutter-b">
+                    <div class="fs-6">
+                      <p-tabView (onChange)="onInlineTabChange(field.key, $event)" class="tabview-category">
+                        <p-tabPanel *ngFor="let tab of field.inlineTabs?.tabs; trackBy: trackByTabKey">
+                          <ng-template pTemplate="header">
+                            <span [attr.data-key]="tab.key" class="tab-label">{{ getTabLabel(tab) }} </span>
+                          </ng-template>
+
+                          <!-- Tab Content -->
+                          <div class="tab-pane-content pt-3">
+                            <!-- Render fields for this tab -->
+                            <div
+                              *ngFor="
+                                let tabFieldRow of getInlineTabFieldsByRows(field, tab.key);
+                                let rowIndex = index;
+                                trackBy: trackByRowIndex
+                              "
+                              class="row mb-3"
+                            >
+                              <div *ngFor="let tabField of tabFieldRow; trackBy: trackByFieldKey" [class]="getFieldColClass(tabField)">
+                                <!-- Text Input in Tab -->
+                                <div
+                                  *ngIf="(isFieldVisible(tabField) && tabField.type === 'text') || tabField.type === 'email'"
+                                  class="mb-3"
+                                >
+                                  <label [for]="tabField.key" class="form-label">
+                                    {{ getFieldLabel(tabField) }}
+                                    <span *ngIf="isFieldRequired(tabField)" class="text-error">*</span>
+                                  </label>
+                                  <input
+                                    [id]="tabField.key"
+                                    [name]="tabField.key"
+                                    [type]="tabField.type"
+                                    [placeholder]="tabField.placeholder || ''"
+                                    [required]="isFieldRequired(tabField)"
+                                    [disabled]="tabField.disabled || saving"
+                                    [minlength]="tabField.validation?.minLength"
+                                    [maxlength]="tabField.validation?.maxLength"
+                                    [pattern]="tabField.validation?.pattern"
+                                    [(ngModel)]="formData[tabField.key]"
+                                    (ngModelChange)="onFieldChange(tabField.key, $event)"
+                                    class="form-control"
+                                    #tabFieldControl="ngModel"
+                                  />
+                                  <p *ngIf="tabField.description" class="text-muted">
+                                    {{ getFieldDescription(tabField) }}
+                                  </p>
+                                  <p *ngIf="getFieldError(tabField)" class="text-danger">
+                                    {{ getFieldError(tabField) }}
+                                  </p>
+                                </div>
+
+                                <!-- Number Input in Tab -->
+                                <div *ngIf="isFieldVisible(tabField) && tabField.type === 'number'" class="mb-3">
+                                  <label [for]="tabField.key" class="form-label">
+                                    {{ getFieldLabel(tabField) }}
+                                    <span *ngIf="isFieldRequired(tabField)" class="text-error">*</span>
+                                  </label>
+                                  <input
+                                    [id]="tabField.key"
+                                    [name]="tabField.key"
+                                    type="number"
+                                    [placeholder]="tabField.placeholder || ''"
+                                    [required]="isFieldRequired(tabField)"
+                                    [disabled]="tabField.disabled || saving"
+                                    [min]="tabField.validation?.min"
+                                    [max]="tabField.validation?.max"
+                                    [(ngModel)]="formData[tabField.key]"
+                                    (ngModelChange)="onFieldChange(tabField.key, $event)"
+                                    class="form-control"
+                                    #tabFieldControl="ngModel"
+                                  />
+                                  <p *ngIf="tabField.description" class="text-muted">
+                                    {{ getFieldDescription(tabField) }}
+                                  </p>
+                                  <p *ngIf="getFieldError(tabField)" class="text-danger">
+                                    {{ getFieldError(tabField) }}
+                                  </p>
+                                </div>
+
+                                <!-- Select Dropdown in Tab -->
+                                <div *ngIf="isFieldVisible(tabField) && tabField.type === 'select'" class="mb-3">
+                                  <label [for]="tabField.key" class="form-label">
+                                    {{ getFieldLabel(tabField) }}
+                                    <span *ngIf="isFieldRequired(tabField)" class="text-error">*</span>
+                                  </label>
+                                  <p-dropdown
+                                    [inputId]="tabField.key"
+                                    [name]="tabField.key"
+                                    [options]="tabField.options || []"
+                                    [placeholder]="tabField.placeholder || l('Choose')"
+                                    [required]="isFieldRequired(tabField)"
+                                    [disabled]="tabField.disabled || saving"
+                                    [(ngModel)]="formData[tabField.key]"
+                                    (onChange)="onFieldChange(tabField.key, $event.value)"
+                                    optionLabel="label"
+                                    optionValue="value"
+                                    [showClear]="true"
+                                    styleClass="w-100"
+                                    appendTo="body"
+                                    #tabFieldControl="ngModel"
+                                  >
+                                  </p-dropdown>
+                                  <p *ngIf="tabField.description" class="text-muted">
+                                    {{ getFieldDescription(tabField) }}
+                                  </p>
+                                  <p *ngIf="getFieldError(tabField)" class="text-danger">
+                                    {{ getFieldError(tabField) }}
+                                  </p>
+                                </div>
+
+                                <!-- Textarea in Tab -->
+                                <div *ngIf="isFieldVisible(tabField) && tabField.type === 'textarea'" class="mb-3">
+                                  <label [for]="tabField.key" class="form-label">
+                                    {{ getFieldLabel(tabField) }}
+                                    <span *ngIf="isFieldRequired(tabField)" class="text-error">*</span>
+                                  </label>
+                                  <textarea
+                                    [id]="tabField.key"
+                                    [name]="tabField.key"
+                                    [placeholder]="tabField.placeholder || ''"
+                                    [required]="isFieldRequired(tabField)"
+                                    [disabled]="tabField.disabled || saving"
+                                    [minlength]="tabField.validation?.minLength"
+                                    [maxlength]="tabField.validation?.maxLength"
+                                    [(ngModel)]="formData[tabField.key]"
+                                    (ngModelChange)="onFieldChange(tabField.key, $event)"
+                                    rows="4"
+                                    class="form-control"
+                                    #tabFieldControl="ngModel"
+                                  >
+                                  </textarea>
+                                  <p *ngIf="tabField.description" class="text-muted">
+                                    {{ getFieldDescription(tabField) }}
+                                  </p>
+                                  <p *ngIf="getFieldError(tabField)" class="text-danger">
+                                    {{ getFieldError(tabField) }}
+                                  </p>
+                                </div>
+
+                                <!-- Date Input in Tab -->
+                                <div *ngIf="isFieldVisible(tabField) && tabField.type === 'date'" class="mb-3">
+                                  <label [for]="tabField.key" class="form-label">
+                                    {{ getFieldLabel(tabField) }}
+                                    <span *ngIf="isFieldRequired(tabField)" class="text-danger">*</span>
+                                  </label>
+                                  <div class="input-group">
+                                    <p-calendar
+                                      class="w-100"
+                                      [inputId]="tabField.key"
+                                      [name]="tabField.key"
+                                      [placeholder]="tabField.placeholder || l('Select')"
+                                      [required]="isFieldRequired(tabField)"
+                                      [disabled]="tabField.disabled || saving"
+                                      [(ngModel)]="formData[tabField.key]"
+                                      (ngModelChange)="(formData[tabField.key])"
+                                      dateFormat="dd/mm/yy"
+                                      [showTime]="false"
+                                      [hourFormat]="24"
+                                      dataType="string"
+                                      [monthNavigator]="true"
+                                      [yearNavigator]="true"
+                                      [showSeconds]="false"
+                                      [maxDate]="tabField.validation?.maxDate"
+                                      [minDate]="tabField.validation?.minDate"
+                                      appCalendarInput
+                                      appendTo="body"
+                                      #tabFieldControl="ngModel"
+                                      yearRange="1900:2100"
+                                    >
+                                    </p-calendar>
+                                    <span class="input-group-text ps-3"><i class="fa fa-calendar fs-5"></i></span>
+                                  </div>
+                                  <p *ngIf="tabField.description" class="text-muted">
+                                    {{ getFieldDescription(tabField) }}
+                                  </p>
+                                  <p *ngIf="getFieldError(tabField)" class="text-danger">
+                                    {{ getFieldError(tabField) }}
+                                  </p>
+                                </div>
+
+                                <!-- Checkbox in Tab -->
+                                <div *ngIf="isFieldVisible(tabField) && tabField.type === 'checkbox'" class="mb-3">
+                                  <label class="form-label" [for]="tabField.key">
+                                    {{ getFieldLabel(tabField) }}
+                                    <span *ngIf="isFieldRequired(tabField)" class="text-danger">*</span>
+                                  </label>
+                                  <div class="input-group">
+                                    <label class="switch">
+                                      <input
+                                        type="checkbox"
+                                        [id]="tabField.key"
+                                        [name]="tabField.key"
+                                        [(ngModel)]="formData[tabField.key]"
+                                        (ngModelChange)="onFieldChange(tabField.key, $event)"
+                                        [disabled]="tabField.disabled || saving"
+                                        class="form-control"
+                                      />
+                                      <span class="slider round"></span>
+                                    </label>
+                                  </div>
+                                  <p *ngIf="tabField.description" class="text-muted d-block mt-1">
+                                    {{ getFieldDescription(tabField) }}
+                                  </p>
+                                </div>
+
+                                <!-- File Upload in Tab -->
+                                <div *ngIf="isFieldVisible(tabField) && tabField.type === 'file'" class="mb-3">
+                                  <label class="form-label">
+                                    {{ getFieldLabel(tabField) }}
+                                    <span *ngIf="isFieldRequired(tabField)" class="text-danger">*</span>
+                                  </label>
+
+                                  <div class="row">
+                                    <!-- Upload Controls -->
+                                    <div class="col-md">
+                                      <!-- Hidden real file input -->
+                                      <input
+                                        type="file"
+                                        [id]="tabField.key"
+                                        [name]="tabField.key"
+                                        [attr.accept]="tabField.fileConfig?.acceptedTypes || '*/*'"
+                                        [required]="isFieldRequired(tabField)"
+                                        [disabled]="tabField.disabled || saving"
+                                        (change)="onFileChangeTabView(tabField, $event)"
+                                        class="file-input-hidden"
+                                        #tabFileInput
+                                      />
+                                      <p *ngIf="getFileRequiredError(tabField)" class="text-danger">
+                                        {{ getFileRequiredError(tabField) }}
+                                      </p>
+                                      <input
+                                        type="hidden"
+                                        *ngIf="isFieldRequired(tabField)"
+                                        [name]="tabField.key + '__proxy'"
+                                        [required]="isFieldRequired(tabField)"
+                                        [ngModel]="fileRequiredProxy(tabField)"
+                                        #tabFileReqCtrl="ngModel"
+                                      />
+                                      <button
+                                        type="button"
+                                        class="btn btn-outline-default w-100 upload-button"
+                                        (click)="tabFileInput.click()"
+                                        [disabled]="tabField.disabled || saving"
+                                      >
+                                        <i class="fas fa-upload me-2"></i>
+                                        {{ 'ChooseUploadFile' | localize }}
+                                      </button>
+
+                                      <!-- Selected File Info (compact) -->
+                                      <div *ngIf="tabFileInput.files?.length" class="selected-file mt-2 p-2 bg-light rounded">
+                                        <div class="d-flex align-items-center justify-content-between">
+                                          <div class="d-flex align-items-center flex-grow-1">
+                                            <i
+                                              class="fas {{ getFileTypeInfo(tabField)?.icon || 'fa-file' }} {{
+                                                getFileTypeInfo(tabField)?.color || 'text-primary'
+                                              }} me-2"
+                                            ></i>
+                                            <span class="p text-truncate">{{ tabFileInput.files[0]?.name }}</span>
+                                          </div>
+                                          <button
+                                            type="button"
+                                            class="btn btn-sm btn-outline-danger ms-2 file-info-compact"
+                                            (click)="tabFileInput.value = ''; onFileRemovedTabView(tabField)"
+                                          >
+                                            <i class="fas fa-times"></i>
+                                          </button>
+                                        </div>
+                                      </div>
+
+                                      <!-- Preview Image or PDF (collapsible) -->
+                                      <div
+                                        *ngIf="tabField.fileConfig?.showPreview && getFilePreview(tabField)"
+                                        class="file-preview-tab mt-3"
+                                      >
+                                        <!-- Show image preview -->
+                                        <div *ngIf="isImageFile(tabField)" class="text-center">
+                                          <p-image
+                                            [src]="getFilePreview(tabField)"
+                                            width="150"
+                                            [preview]="fileData[tabField.key]?.preview ?? true"
+                                            (onImageError)="onFileImageError($event, tabField)"
+                                          />
+                                        </div>
+
+                                        <!-- Show PDF preview link -->
+                                        <div *ngIf="isPdfFile(tabField) && !isImageFile(tabField)" class="text-center">
+                                          <a [href]="getFilePreview(tabField)" target="_blank" class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-file-pdf me-2"></i>
+                                            {{ 'ViewPDF' | localize }}
+                                          </a>
+                                        </div>
+
+                                        <!-- Show other file types with download link -->
+                                        <div
+                                          *ngIf="!isImageFile(tabField) && !isPdfFile(tabField) && getFileTypeInfo(tabField)"
+                                          class="text-center"
+                                        >
+                                          <a
+                                            [href]="getFilePreview(tabField)"
+                                            target="_blank"
+                                            download
+                                            class="btn btn-sm btn-outline-secondary"
+                                          >
+                                            <i
+                                              class="fas {{ getFileTypeInfo(tabField).icon }} me-2 {{ getFileTypeInfo(tabField).color }}"
+                                            ></i>
+                                            {{ 'Download' | localize }}
+                                            {{ getFileTypeInfo(tabField).label }}
+                                          </a>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  <p *ngIf="tabField.description" class="text-muted d-block mt-1">
+                                    {{ getFieldDescription(tabField) }}
+                                  </p>
+                                  <p *ngIf="getFieldError(tabField)" class="text-danger">
+                                    {{ getFieldError(tabField) }}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </p-tabPanel>
+                      </p-tabView>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+      <!-- Extra content injected after fields (e.g. a dropdown + table for related items) -->
+      <ng-container *ngIf="config?.afterFieldsTemplate">
+        <ng-container *ngTemplateOutlet="config.afterFieldsTemplate; context: { data: config.data }"></ng-container>
+      </ng-container>
+    </div>
+  </ng-template>
+
+  <ng-template pTemplate="footer">
+    <div class="d-flex flex-row justify-content-center w-100 p-2">
+      <button [disabled]="saving" type="button" class="btn btn-sm btn-secondary btn-outline" (click)="cancel()">
+        {{ getCancelButtonLabel() }}
+      </button>
+      <button type="submit" class="btn btn-primary btn-sm ms-2" [disabled]="!isFormValid() || saving" (click)="onSubmit()">
+        <span *ngIf="!saving">{{ getSaveButtonLabel() }}</span>
+        <span *ngIf="saving">{{ l('SavingWithThreeDot') }}</span>
+      </button>
+    </div>
+  </ng-template>
+</p-sidebar>

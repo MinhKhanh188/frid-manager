@@ -1,0 +1,121 @@
+<div [@routerTransition]>
+  <sub-header [title]="'Thống kê & Xuất báo cáo' | localize"></sub-header>
+
+  <div id="lifecycle-statistics-container" class="content d-flex flex-column flex-column-fluid">
+    <!-- Filters card -->
+    <div class="card card-custom shadow-sm mb-4">
+      <div class="card-body">
+        <div id="statistics-filter-grid" class="row align-items-end g-3">
+          <div class="col-md-2">
+            <div class="form-group mb-0">
+              <label class="form-label" for="filter-org-select">{{ 'Tổ chức/Đại lý' | localize }}</label>
+              <p-multiSelect
+                id="filter-org-select"
+                [options]="orgOptions"
+                [(ngModel)]="selectedOrgIds"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="{{ 'Chọn tổ chức' | localize }}"
+                styleClass="w-100"
+              >
+              </p-multiSelect>
+            </div>
+          </div>
+          <div class="col-md-2">
+            <div class="form-group mb-0">
+              <label class="form-label" for="filter-goods-select">{{ 'Loại hàng hóa' | localize }}</label>
+              <p-multiSelect
+                id="filter-goods-select"
+                [options]="goodsOptions"
+                [(ngModel)]="selectedGoodsIds"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="{{ 'Chọn loại hàng' | localize }}"
+                styleClass="w-100"
+              >
+              </p-multiSelect>
+            </div>
+          </div>
+          <div class="col-md-2">
+            <div class="form-group mb-0">
+              <label class="form-label" for="filter-from-date">{{ 'Từ ngày' | localize }}</label>
+              <input id="filter-from-date" type="date" class="form-control" [(ngModel)]="fromDate" />
+            </div>
+          </div>
+          <div class="col-md-2">
+            <div class="form-group mb-0">
+              <label class="form-label" for="filter-to-date">{{ 'Đến ngày' | localize }}</label>
+              <input id="filter-to-date" type="date" class="form-control" [(ngModel)]="toDate" />
+            </div>
+          </div>
+          <div class="col-md-2">
+            <div class="form-group mb-0">
+              <label class="form-label" for="filter-granularity">{{ 'Chu kỳ' | localize }}</label>
+              <select id="filter-granularity" class="form-control" [(ngModel)]="granularity">
+                <option *ngFor="let item of granularityOptions" [value]="item.value">
+                  {{ item.label | localize }}
+                </option>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-2 d-flex align-items-center">
+            <button id="btn-stats-search" class="btn btn-sm btn-primary h45 text-nowrap" type="button" (click)="search()">
+              <i class="flaticon-search-1"></i> {{ 'Tìm kiếm' | localize }}
+            </button>
+            <button
+              id="btn-stats-export"
+              class="btn btn-icon btn-outline btn-custom btn-icon-muted btn-active-primary ms-3 h45 w-45px flex-shrink-0"
+              type="button"
+              [tooltip]="'Xuất Excel' | localize"
+              (click)="exportReport()"
+            >
+              <i class="fa-solid fa-file-excel fs-4 text-success"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts row -->
+    <div *ngIf="hasResult" id="statistics-charts-card" class="card card-custom shadow-sm mb-4">
+      <div class="card-body">
+        <div id="statistics-charts-grid" class="row">
+          <!-- Status Distribution -->
+          <div class="col-md-4 mb-4">
+            <h4 class="font-weight-bold text-dark mb-3 text-center">{{ 'Phân bố trạng thái' | localize }}</h4>
+            <div class="chart-container">
+              <ngx-charts-bar-horizontal [results]="statusChartData" [xAxis]="true" [yAxis]="true" [legend]="false">
+              </ngx-charts-bar-horizontal>
+            </div>
+          </div>
+
+          <!-- Org Distribution -->
+          <div class="col-md-4 mb-4">
+            <h4 class="font-weight-bold text-dark mb-3 text-center">{{ 'Phân bổ theo đơn vị' | localize }}</h4>
+            <div class="chart-container">
+              <ngx-charts-pie-chart [results]="orgChartData" [legend]="true" [labels]="false"> </ngx-charts-pie-chart>
+            </div>
+          </div>
+
+          <!-- Trend -->
+          <div class="col-md-4 mb-4">
+            <h4 class="font-weight-bold text-dark mb-3 text-center">{{ 'Xu hướng biến động' | localize }}</h4>
+            <div class="chart-container">
+              <ngx-charts-line-chart [results]="trendChartData" [xAxis]="true" [yAxis]="true" [legend]="false"> </ngx-charts-line-chart>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Near expiry table -->
+    <div id="statistics-table-card" class="card card-custom shadow-sm flex-grow-1">
+      <div class="card-header border-0">
+        <h3 class="card-title font-weight-bolder text-dark">{{ 'Danh sách thẻ sắp hết hạn' | localize }}</h3>
+      </div>
+      <div class="card-body pt-0">
+        <common-table #nearExpiryTable [options]="nearExpiryTableOptions"></common-table>
+      </div>
+    </div>
+  </div>
+</div>

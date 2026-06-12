@@ -1,0 +1,77 @@
+<div bsModal #createOrEditModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="createOrEditModal" aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form *ngIf="active" #domainValueForm="ngForm" novalidate (ngSubmit)="save()" autocomplete="off">
+                <div class="modal-header">
+                    <h4 class="modal-title">
+                        <span *ngIf="domainValue.id">{{ 'Chỉnh sửa domain value' | localize }}</span>
+                        <span *ngIf="!domainValue.id">{{ 'Thêm domain value' | localize }}</span>
+                    </h4>
+                    <button type="button" class="close" (click)="close()" aria-label="Close" [disabled]="saving">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <!-- Loại domain -->
+                        <div class="col-md-6 form-group">
+                            <label for="DomainType">{{ 'Nhóm (Domain Type)' | localize }} *</label>
+                            <select #domainTypeInput="ngModel" id="DomainType" class="form-select" [(ngModel)]="domainValue.domainType" name="domainType" required>
+                                <option [value]="undefined" disabled>{{ '-- Chọn loại nhóm --' | localize }}</option>
+                                <option value="ORDER_TYPE">ORDER_TYPE</option>
+                                <option value="REASON">REASON</option>
+                                <option value="RFID_CONFIG">RFID_CONFIG</option>
+                                <option value="STOCK_STATUS">STOCK_STATUS</option>
+                            </select>
+                            <validation-messages [formCtrl]="domainTypeInput"></validation-messages>
+                        </div>
+
+                        <!-- Mã code -->
+                        <div class="col-md-6 form-group">
+                            <label for="Code">{{ 'Mã (Code)' | localize }} *</label>
+                            <input type="text" #codeInput="ngModel" id="Code" class="form-control" [(ngModel)]="domainValue.code" name="code" maxlength="50" required />
+                            <validation-messages [formCtrl]="codeInput"></validation-messages>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Tên hiển thị -->
+                        <div class="col-md-6 form-group">
+                            <label for="Name">{{ 'Tên (Name)' | localize }} *</label>
+                            <input type="text" #nameInput="ngModel" id="Name" class="form-control" [(ngModel)]="domainValue.name" name="name" maxlength="200" required />
+                            <validation-messages [formCtrl]="nameInput"></validation-messages>
+                        </div>
+
+                        <!-- Giá trị -->
+                        <div class="col-md-6 form-group">
+                            <label for="Value">{{ 'Giá trị (Value)' | localize }}</label>
+                            <input type="text" id="Value" class="form-control" [(ngModel)]="domainValue.value" name="value" maxlength="100" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Thứ tự sắp xếp -->
+                        <div class="col-md-12 form-group">
+                            <label for="SortOrder">{{ 'Thứ tự sắp xếp' | localize }}</label>
+                            <input type="number" id="SortOrder" class="form-control" [(ngModel)]="domainValue.sortOrder" name="sortOrder" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Mô tả -->
+                        <div class="col-md-12 form-group">
+                            <label for="Description">{{ 'Mô tả' | localize }}</label>
+                            <textarea id="Description" class="form-control" [(ngModel)]="domainValue.description" name="description" rows="3" maxlength="500"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button [disabled]="saving" type="button" class="btn btn-default" (click)="close()">{{ 'Hủy' | localize }}</button>
+                    <button type="submit" class="btn btn-primary blue" [disabled]="!domainValueForm.form.valid" [buttonBusy]="saving" [busyText]="l('SavingWithThreeDot')">
+                        <i class="fa fa-save"></i> <span>{{ 'Lưu' | localize }}</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

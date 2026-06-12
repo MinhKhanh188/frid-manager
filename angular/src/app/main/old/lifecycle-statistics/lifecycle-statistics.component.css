@@ -1,0 +1,11 @@
+/* Specific layouts for unique identifiers */
+#lifecycle-statistics-container {
+    padding: 34px;
+}
+
+.chart-container {
+    height: 300px;
+    position: relative;
+    width: 100%;
+}
+

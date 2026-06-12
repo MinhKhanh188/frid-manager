@@ -1,0 +1,415 @@
+﻿﻿<div [@routerTransition]>
+    <sub-header [title]="'Users' | localize">
+      <!-- [description]="'UsersHeaderInfo' | localize" -->
+      <div role="actions">
+        <div class="btn-group" dropdown placement="button right">
+          <button
+            id="dropdownButtonExcelOperations"
+            dropdownToggle
+            type="button"
+            class="btn btn-outline btn-outline-success btn-active-light-success dropdown-toggle me-1"
+            data-toggle="dropdown"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="dropdownMenuExcelOperations"
+          >
+            <i class="far fa-file-excel btn-md-icon"></i>
+            <span class="d-none d-md-inline-block">
+              {{ 'ExcelOperations' | localize }}
+            </span>
+          </button>
+          <ul
+            id="dropdownMenuExcelOperations"
+            class="dropdown-menu dropdown-menu-right dropdown-excel-operations"
+            role="menu"
+            *dropdownMenu
+            aria-labelledby="dropdownButtonExcelOperations"
+          >
+            <li role="menuitem">
+              <a
+                class="dropdown-item text-dark"
+                id="ExportUsersToExcelButton"
+                (click)="exportToExcel()"
+                href="javascript:;"
+              >
+                <i class="fa fa-download me-1 mt-1 text-dark" ></i>
+                {{ 'ExportToExcel' | localize }}
+              </a>
+            </li>
+            <li *ngIf="'Pages.Administration.Users.Create' | permission" role="menuitem">
+              <a href="javascript:;" class="no-padding">
+                <span class="fileinput-button">
+                  <p-fileUpload
+                    customUpload="true"
+                    name="ExcelFileUpload"
+                    #ExcelFileUpload
+                    maxFileSize="10000000"
+                    auto="auto"
+                    accept=".csv,.xls,.xlsx"
+                    (uploadHandler)="uploadExcel($event)"
+                    (onError)="onUploadExcelError()"
+                    chooseLabel="{{ 'ImportFromExcel' | localize }}"
+                    chooseIcon="fa fa-upload"
+                  ></p-fileUpload>
+                </span>
+              </a>
+            </li>
+            <li *ngIf="'Pages.Administration.Users.Create' | permission" role="menuitem">
+              <span class="dropdown-item-text text-muted pl-3" href="#">
+                <small
+                  [innerHTML]="
+                    l(
+                      'ImportToExcelSampleFileDownloadInfo',
+                      '<a href=/assets/sampleFiles/ImportUsersSampleFile.xlsx>' + l('ClickHere') + '</a>'
+                    )
+                  "
+                ></small>
+              </span>
+            </li>
+          </ul>
+        </div>
+  
+        <button (click)="createUser()" *ngIf="'Pages.Administration.Users.Create' | permission" class="btn btn-primary ms-5">
+          <i class="fa fa-plus btn-md-icon"></i>
+          <span class="d-none d-md-inline-block">
+            {{ 'CreateNewUser' | localize }}
+          </span>
+        </button>
+      </div>
+    </sub-header>
+    <div [class]="containerClass">
+      <div class="card card-custom gutter-b">
+        <div class="card-body">
+          <div class="row">
+            <div class="col-lg-3 col-md-4 col-sm-12">
+              <div class="card card-border border bg-light">
+                <div class="card-body">
+                  <div class="mb-5 mt-0">
+                    <label class="form-label" for="Device_TypeDevice">{{ l('Search') }}</label>
+                    <input
+                      [(ngModel)]="filterText"
+                      name="filterText"
+                      autoFocus
+                      type="text"
+                      class="form-control"
+                      [placeholder]="l('SearchWithThreeDot')"
+                      (keyup.enter)="getUsers()"
+                      #inputFocus
+                    />
+                  </div>
+                  <div
+                    class="mb-5"
+                    [ngClass]="{
+                      'col-md-12': ('Pages.Administration.Roles' | permission)
+                    }"
+                  >
+                    <div>
+                      <permission-tree-modal
+                        #permissionFilterTreeModal
+                        (onModalclose)="getUsers()"
+                        [disableCascade]="true"
+                      ></permission-tree-modal>
+                    </div>
+                  </div>
+                  <div class="mb-5" *ngIf="'Pages.Administration.Roles' | permission">
+                    <label class="form-label" for="iPPhoneForm_Status">{{ 'Roles' | localize }}</label>
+                    <p-dropdown
+                      [ngModelOptions]="{
+                        standalone: true
+                      }"
+                      [options]="roles"
+                      [(ngModel)]="role"
+                      optionLabel="displayName"
+                      [showClear]="true"
+                      optionValue="id"
+                      [placeholder]="l('Choose')"
+                      (onChange)="getUsers()"
+                    />
+                  </div>
+                  <div class="mb-5">
+                    <label class="form-check form-check-custom form-check-solid form-switch py-1">
+                      <input
+                        id="UsersTable_OnlyLockedUsers"
+                        type="checkbox"
+                        name="OnlyLockedUsers"
+                        [(ngModel)]="onlyLockedUsers"
+                        (change)="getUsers()"
+                        class="form-check-input"
+                      />
+                      <span class="form-check-label">
+                        {{ 'OnlyLockedUsers' | localize }}
+                      </span>
+                    </label>
+                  </div>
+  
+                  <div class="text-center d-inline-block">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <div>
+                        <button
+                          [tooltip]="l('Reset')"
+                          class="btn rounded-circle btn-icon btn-outline btn-custom btn-icon-muted mr-0 btn-sm"
+                          (click)="resetFilters()"
+                        >
+                          <i class="fas fa-redo"></i>
+                        </button>
+                        <button
+                          class="btn btn-primary ms-5 btn-sm"
+                          type="submit"
+                          onkeydown="return event.key != 'Enter';"
+                          (click)="getUsers()"
+                        >
+                          <i class="fa-solid fa-search"></i>
+                          {{ l('Search') }}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-9 col-md-8 col-sm-12">
+              <div class="card card-border border">
+                <div class="card-body">
+                  <div class="row align-items-center">
+                    <!--<Primeng-Datatable-Start>-->
+                    <div class="primeng-datatable-container" [busyIf]="primengTableHelper.isLoading">
+                      <p-table
+                        #dataTable
+                        (onLazyLoad)="getUsers($event)"
+                        [value]="primengTableHelper.records"
+                        rows="{{ primengTableHelper.defaultRecordsCountPerPage }}"
+                        [paginator]="false"
+                        [lazy]="true"
+                        [scrollable]="true"
+                        ScrollWidth="100%"
+                        scrollDirection="horizontal"
+                        scrollHeight="65vh"
+                        [resizableColumns]="primengTableHelper.resizableColumns"
+                        sortField="name"
+                        [sortOrder]="1"
+                        styleClass="p-datatable-striped"
+                        rowHover="true"
+                      >
+                        <ng-template pTemplate="header">
+                          <tr>
+                            <th class="text-center th-white w-50px">{{ l('STT') }}</th>
+                            <th class="w-150px" pSortableColumn="username">
+                              {{ 'UserName' | localize }}
+                              <p-sortIcon field="username"></p-sortIcon>
+                            </th>
+                            <th class="w-150px" pSortableColumn="name">
+                              {{ 'Name' | localize }}
+                              <p-sortIcon field="name"></p-sortIcon>
+                            </th>
+                            <th class="w-150px" pSortableColumn="surname">
+                              {{ 'Surname' | localize }}
+                              <p-sortIcon field="surname"></p-sortIcon>
+                            </th>
+                            <th class="w-150px">
+                              {{ 'Roles' | localize }}
+                            </th>
+                            <th class="w-250px" pSortableColumn="emailAddress">
+                              {{ 'EmailAddress' | localize }}
+                              <p-sortIcon field="emailAddress"></p-sortIcon>
+                            </th>
+                            <th class="w-200px" pSortableColumn="isEmailConfirmed">
+                              {{ 'EmailConfirm' | localize }}
+                              <p-sortIcon field="isEmailConfirmed"></p-sortIcon>
+                            </th>
+                            <th class="w-100px" pSortableColumn="isActive">
+                              {{ 'Active' | localize }}
+                              <p-sortIcon field="isActive"></p-sortIcon>
+                            </th>
+                            <th class="w-200px" pSortableColumn="creationTime">
+                              {{ 'CreationTime' | localize }}
+                              <p-sortIcon field="creationTime"></p-sortIcon>
+                            </th>
+                            <th
+                              class="w-125px text-center"
+                              [hidden]="
+                                !(
+                                  [
+                                    'Pages.Administration.Users.Impersonation',
+                                    'Pages.Administration.Users.Edit',
+                                    'Pages.Administration.Users.ChangePermissions',
+                                    'Pages.Administration.Users.Delete'
+                                  ] | permissionAny
+                                )
+                              "
+                            ></th>
+                          </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                          <tr>
+                            <td class="text-center w-50px">{{ paginator.getPage() * paginator.rows + i + 1 }}</td>
+                            <td class="w-150px">
+                              <span class="p-column-title">{{ 'UserName' | localize }}</span>
+                              <span class="w-100">
+                                <a [href]="record.profilePictureUrl" target="_blank" class="float-left">
+                                  <img class="img-circle" [src]="record.profilePictureUrl" />
+                                </a>
+                                <span>
+                                  {{ record.userName }}
+                                  <i *ngIf="record.lockoutEndDateUtc" class="fas fa-lock ms-2"></i>
+                                </span>
+                              </span>
+                            </td>
+                            <td class="w-150px">
+                              <span class="p-column-title">{{ 'FirstName' | localize }}</span>
+                              {{ record.name }}
+                            </td>
+                            <td class="w-150px">
+                              <span class="p-column-title">{{ 'Surname' | localize }}</span>
+                              {{ record.surname }}
+                            </td>
+                            <td class="w-150px">
+                              <span class="p-column-title">{{ 'Roles' | localize }}</span>
+                              {{ getRolesAsString(record.roles) }}
+                            </td>
+                            <td class="w-250px">
+                              <span class="p-column-title">{{ 'EmailAddress' | localize }}</span>
+                              {{ record.emailAddress }}
+                            </td>
+                            <td class="w-200px">
+                              <span class="p-column-title">{{ 'EmailConfirm' | localize }}</span>
+                              <span class="badge badge-success" *ngIf="record.isEmailConfirmed">
+                                {{ 'Yes' | localize }}
+                              </span>
+                              <span class="badge badge-dark" *ngIf="!record.isEmailConfirmed">
+                                {{ 'No' | localize }}
+                              </span>
+                            </td>
+                            <td class="w-100px">
+                              <span class="p-column-title">{{ 'Active' | localize }}</span>
+                              <span class="badge badge-success" *ngIf="record.isActive">
+                                {{ 'Yes' | localize }}
+                              </span>
+                              <span class="badge badge-dark" *ngIf="!record.isActive">
+                                {{ 'No' | localize }}
+                              </span>
+                            </td>
+                            <td class="w-200px">
+                              <span class="p-column-title">{{ 'CreationTime' | localize }}</span>
+                              {{ record.creationTime | luxonFormat : 'dd/MM/yyyy HH:mm:ss' }}
+                            </td>
+  
+                            <td
+                              class="text-center w-50px"
+                              alignFrozen="right"
+                              pFrozenColumn
+                              [hidden]="
+                                !(
+                                  [
+                                    'Pages.Administration.Users.Impersonation',
+                                    'Pages.Administration.Users.Edit',
+                                    'Pages.Administration.Users.ChangePermissions',
+                                    'Pages.Administration.Users.Delete'
+                                  ] | permissionAny
+                                )
+                              "
+                            >
+                              <div class=" " dropdown container="body">
+                                <button
+                                  class="dropdown-toggle btn-sm btn btn-icon btn-outline btn-custom btn-icon-muted btn-active-primary"
+                                  dropdownToggle
+                                >
+                                  <i class="fa-solid fa-ellipsis-vertical p-0"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end" *dropdownMenu>
+                                  <li
+                                    *ngIf="
+                                      ('Pages.Administration.Users.Impersonation' | permission) &&
+                                      record.id !== appSession.userId
+                                    "
+                                    role="menuitem"
+                                  >
+                                    <a
+                                      href="javascript:;"
+                                      class="dropdown-item"
+                                      (click)="_impersonationService.impersonateUser(record.id, appSession.tenantId)"
+                                    >
+                                      <i class="fa-solid fa-sign-in me-1"></i>
+                                      {{ 'LoginAsThisUser' | localize }}
+                                    </a>
+                                  </li>
+                                  <li *ngIf="'Pages.Administration.Users.Edit' | permission" role="menuitem">
+                                    <a
+                                      href="javascript:;"
+                                      class="dropdown-item"
+                                      (click)="createOrEditUserModal.show(record.id)"
+                                    >
+                                      <i class="fa-solid fa-pen-to-square me-1"></i>
+                                      {{ l('Edit') }}
+                                    </a>
+                                  </li>
+                                  <li *ngIf="'Pages.Administration.Users.ChangePermissions' | permission" role="menuitem">
+                                    <a
+                                      href="javascript:;"
+                                      class="dropdown-item"
+                                      (click)="editUserPermissionsModal.show(record.id, record.userName)"
+                                    >
+                                      <i class="fa-solid fa fa-shield me-1"></i>
+                                      {{ 'Permissions' | localize }}
+                                    </a>
+                                  </li>
+                                  <li
+                                    *ngIf="record.lockoutEndDateUtc && 'Pages.Administration.Users.Unlock' | permission"
+                                    role="menuitem"
+                                  >
+                                    <a href="javascript:;" class="dropdown-item" (click)="unlockUser(record)">
+                                      <i class="fa-solid fa-unlock me-1"></i>
+                                      {{ 'Unlock' | localize }}
+                                    </a>
+                                  </li>
+                                  <li
+                                    *ngIf="dynamicEntityPropertyManager.canShow('ITS.Authorization.Users.User')"
+                                    role="menuitem"
+                                  >
+                                    <a href="javascript:;" class="dropdown-item" (click)="showDynamicProperties(record)">
+                                      {{ 'DynamicProperties' | localize }}
+                                    </a>
+                                  </li>
+                                  <li *ngIf="'Pages.Administration.Users.Delete' | permission" role="menuitem">
+                                    <a href="javascript:;" class="dropdown-item" (click)="deleteUser(record)">
+                                      <i class="fa-solid fa-trash text-danger me-2"></i>
+                                      {{ l('Delete') }}
+                                    </a>
+                                  </li>
+                                </ul>
+                              </div>
+                            </td>
+                          </tr>
+                        </ng-template>
+                      </p-table>
+                      <div class="primeng-no-data" *ngIf="primengTableHelper.totalRecordsCount == 0">
+                        {{ 'NoData' | localize }}
+                      </div>
+                      <div class="primeng-paging-container">
+                        <p-paginator
+                          [rows]="primengTableHelper.defaultRecordsCountPerPage"
+                          #paginator
+                          (onPageChange)="getUsers($event)"
+                          [totalRecords]="primengTableHelper.totalRecordsCount"
+                          [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage"
+                          [showCurrentPageReport]="true"
+                          [currentPageReportTemplate]="
+                            'TotalRecordsCount' | localize : primengTableHelper.totalRecordsCount
+                          "
+                        ></p-paginator>
+                      </div>
+                    </div>
+                    <!--<Primeng-Datatable-End>-->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  
+    <createOrEditUserModal #createOrEditUserModal (modalSave)="getUsers()"></createOrEditUserModal>
+    <editUserPermissionsModal #editUserPermissionsModal></editUserPermissionsModal>
+    <dynamic-entity-property-manager #dynamicEntityPropertyManager></dynamic-entity-property-manager>
+  </div>
+  

@@ -1,0 +1,99 @@
+<div class="file-field-container mb-3">
+  <!-- Label -->
+  <label class="form-label">
+    {{ getFieldLabel() }}
+    <span *ngIf="isRequired()" class="text-danger">*</span>
+  </label>
+
+  <!-- Hidden file input -->
+  <input
+    type="file"
+    [id]="field.key"
+    [name]="field.key"
+    [attr.accept]="field.fileConfig?.acceptedTypes || '*/*'"
+    [required]="isRequired()"
+    [disabled]="field.disabled || saving"
+    (change)="onFileInputChange($event)"
+    class="file-input-hidden"
+    #fileInput
+  />
+
+  <!-- Required error -->
+  <p *ngIf="getFileRequiredError()" class="text-danger mb-2">{{ getFileRequiredError() }}</p>
+
+  <!-- Hidden proxy for validation -->
+  <input
+    type="hidden"
+    *ngIf="isRequired()"
+    [name]="field.key + '__proxy'"
+    [required]="isRequired()"
+    [ngModel]="fileRequiredProxy()"
+    #fileReqCtrl="ngModel"
+  />
+
+  <!-- Upload button -->
+  <button
+    type="button"
+    class="btn btn-outline-default w-100 upload-button"
+    (click)="fileInput.click()"
+    [disabled]="field.disabled || saving"
+  >
+    <i class="fas fa-upload me-2"></i>
+    {{ 'ChooseUploadFile' | localize }}
+  </button>
+
+  <!-- File preview section -->
+  <div *ngIf="field.fileConfig?.showPreview && getFilePreviewUrl()" class="file-preview-section mt-3">
+    <!-- Image preview -->
+    <div *ngIf="isImageFile()" class="text-center">
+      <p-image
+        [src]="getFilePreviewUrl()"
+        width="200"
+        [preview]="fileData[field.key]?.preview ?? true"
+        (onImageError)="onImageError($event)"
+        class="preview-image"
+      />
+    </div>
+
+    <!-- PDF preview link -->
+    <div *ngIf="isPdfFile() && !isImageFile()" class="text-center">
+      <a [href]="getFilePreviewUrl()" target="_blank" class="btn btn-sm btn-outline-danger">
+        <i class="fas fa-file-pdf me-2"></i>
+        {{ 'ViewPDF' | localize }}
+      </a>
+    </div>
+
+    <!-- Other file types download link -->
+    <div *ngIf="!isImageFile() && !isPdfFile() && getFileTypeInfo()" class="text-center">
+      <a [href]="getFilePreviewUrl()" target="_blank" download class="btn btn-sm btn-outline-secondary">
+        <i class="fas {{ getFileTypeInfo().icon }} me-2 {{ getFileTypeInfo().color }}"></i>
+        {{ 'Download' | localize }} {{ getFileTypeInfo().label }}
+      </a>
+    </div>
+  </div>
+
+  <!-- Selected file info -->
+  <div *ngIf="hasSelectedFile(fileInput)" class="selected-file-info mt-2">
+    <div class="file-info-content">
+      <div class="file-icon-and-name">
+        <i class="fas {{ getFileTypeInfo()?.icon || 'fa-file' }} {{ getFileTypeInfo()?.color || 'text-primary' }}"></i>
+        <span class="file-name">{{ getSelectedFileName(fileInput) }}</span>
+      </div>
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-danger"
+        (click)="fileInput.value = ''; onFileRemove()"
+        [disabled]="field.disabled || saving"
+      >
+        <i class="fas fa-times me-1"></i>
+        {{ 'Delete' | localize }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Description -->
+  <p *ngIf="field.description" class="text-muted description-text">{{ getDescription() }}</p>
+
+  <!-- Validation error -->
+  <p *ngIf="getError()" class="text-danger error-text">{{ getError() }}</p>
+</div>

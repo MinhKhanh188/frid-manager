@@ -1,0 +1,112 @@
+<div [@routerTransition]>
+    <sub-header [title]="'DistributionManagement' | localize"></sub-header>
+
+    <div [class]="containerClass">
+        <div class="row">
+            <div class="col-lg-3 col-md-4 col-sm-12">
+                <div class="card card-border border bg-light">
+                    <div class="card-body">
+                        <div class="my-5 mt-0">
+                            <label class="form-label">{{ 'SerialFrom' | localize }}</label>
+                            <input type="text" class="form-control" [(ngModel)]="filter.serialFrom" (keyup.enter)="refreshGrid()">
+                        </div>
+                        <div class="mb-5">
+                            <label class="form-label">{{ 'SerialTo' | localize }}</label>
+                            <input type="text" class="form-control" [(ngModel)]="filter.serialTo" (keyup.enter)="refreshGrid()">
+                        </div>
+                        <div class="mb-5">
+                            <label class="form-label">{{ 'CardType' | localize }}</label>
+                            <select class="form-control" [(ngModel)]="filter.goodsId">
+                                <option [value]="undefined">{{ 'All' | localize }}</option>
+                                <option *ngFor="let item of goodsLookups" [value]="item.id">{{ item.goodsCode }} - {{ item.goodsName }}</option>
+                            </select>
+                        </div>
+                        <div class="mb-5">
+                            <label class="form-label">{{ 'ChooseBatch' | localize }}</label>
+                            <select class="form-control" [(ngModel)]="filter.batchId">
+                                <option [ngValue]="undefined">{{ 'All' | localize }}</option>
+                                <option *ngFor="let item of batchLookups" [ngValue]="item.id">{{ item.batchCode }}</option>
+                            </select>
+                        </div>
+                        <div class="text-center d-inline-block mt-2 w-100">
+                            <button class="btn btn-sm btn-primary h45 w-100" type="button" (click)="refreshGrid()">
+                                <i class="flaticon-search-1"></i> {{ 'Search' | localize }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+<div class="col-lg-9 col-md-8 col-sm-12">
+    <div class="card card-custom gutter-b">
+        <div class="card-body">
+            <div id="distribution-action-row" class="row mb-5 align-items-end bg-light p-3 rounded mx-0">
+                <div class="col-md-4">
+                    <div class="form-group mb-0">
+                        <label class="form-label fw-bolder">{{ 'TargetAgency' | localize }} *</label>
+                        <select class="form-control" [(ngModel)]="actionPayload.targetAgencyId">
+                            <option [value]="undefined" disabled selected>{{ 'SelectAgencyPlaceholder' | localize }}</option>
+                            <option *ngFor="let item of agencyLookups" [value]="item.id">{{ item.orgCode }} - {{ item.orgName }}</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group mb-0">
+                        <label class="form-label">{{ 'Note' | localize }}</label>
+                        <input type="text" class="form-control" [(ngModel)]="actionPayload.note">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group mb-0">
+                        <label class="form-label">{{ 'QuickSelectQuantity' | localize }}</label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" [(ngModel)]="quickSelectQuantity" min="1" (keyup.enter)="executeQuickSelect()">
+                            <button class="btn btn-sm btn-outline btn-custom btn-active-primary ms-2" type="button" (click)="executeQuickSelect()" [disabled]="isQuickSelecting">
+                                <span *ngIf="isQuickSelecting" class="spinner-border spinner-border-sm" role="status"></span>
+                                <span *ngIf="!isQuickSelecting">{{ 'QuickSelect' | localize }}</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2 text-end">
+                    <button id="btn-submit-distribution" class="btn btn-sm btn-primary h45 w-100" type="button" [disabled]="selectedCardIds.length === 0 || !actionPayload.targetAgencyId || isDistributing" (click)="executePreview()">
+                        <span *ngIf="isDistributing" class="spinner-border spinner-border-sm mr-1" role="status"></span>
+                        <span *ngIf="!isDistributing">{{ 'DistributeSelected' | localize }} ({{ selectedCardIds.length }})</span>
+                        <span *ngIf="isDistributing">{{ 'Processing' | localize }}...</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="row align-items-center">
+                <div class="col-12">
+                    <common-table #distributionTable [options]="tableOptions" (selectionChanged)="onCardSelectionChanged($event)">
+                    </common-table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <div class="modal fade" id="distributionConfirmModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title font-weight-bold">{{ 'AreYouSure' | localize }}</h5>
+                </div>
+                <div class="modal-body">
+                    <p>{{ 'DistributionConfirmMessage' | localize: selectedCardIds.length }}</p>
+                    <p class="text-muted small">{{ 'PleaseReviewPreviewBeforeConfirm' | localize }}</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" (click)="closeConfirmModal()">
+                        {{ 'Cancel' | localize }}
+                    </button>
+                    <button class="btn btn-success" [disabled]="confirmCountdown > 0" (click)="confirmDistribution()">
+                        {{ 'Confirm' | localize }}
+                        <span *ngIf="confirmCountdown > 0"> ({{ confirmCountdown }}s)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

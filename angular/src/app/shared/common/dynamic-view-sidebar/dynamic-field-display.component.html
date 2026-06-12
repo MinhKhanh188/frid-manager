@@ -1,0 +1,168 @@
+<!-- Common field value display template -->
+<ng-template #fieldValueDisplay let-fld="field" let-val="value">
+  <ng-container [ngSwitch]="fld.type">
+    <!-- Text -->
+    <span *ngSwitchCase="'text'">{{ fld === field ? l(val || '') : val || '' }}</span>
+
+    <!-- Email -->
+    <span *ngSwitchCase="'email'">{{ val || '' }}</span>
+
+    <!-- Number -->
+    <span *ngSwitchCase="'number'">{{ val ?? '' }}</span>
+
+    <!-- Textarea -->
+    <div *ngSwitchCase="'textarea'" class="textarea-display" [style.white-space]="'pre-wrap'" [style.word-break]="'break-word'">
+      {{ val || '' }}
+    </div>
+
+    <!-- Link -->
+    <span *ngSwitchCase="'link'">
+      <a *ngIf="val && val !== ''" href="javascript:void(0)" class="text-primary" (click)="onLinkClick(fld, val)">
+        {{ val }}
+      </a>
+      <span *ngIf="!val || val === ''">{{ val || '' }}</span>
+      <small *ngIf="fld.description && val && val !== ''" class="text-muted d-block mt-1">
+        {{ fld.description }}
+      </small>
+    </span>
+
+    <!-- Select -->
+    <span *ngSwitchCase="'select'">
+      {{ getOptionLabel(fld, val) || '' }}
+    </span>
+
+    <!-- Date -->
+    <span *ngSwitchCase="'date'">
+      {{ val ? (val | date : 'dd/MM/yyyy') : '' }}
+    </span>
+
+    <!-- Datetime -->
+    <span *ngSwitchCase="'datetime'">
+      {{ val ? (val | date : 'dd/MM/yyyy HH:mm:ss') : '' }}
+    </span>
+
+    <!-- Checkbox -->
+    <span *ngSwitchCase="'checkbox'">
+      <i [class]="val ? 'fa fa-check-circle text-success' : 'fa fa-times-circle text-danger'"></i>
+      <span *ngIf="val" class="badge badge-light-success ng-star-inserted">Hiệu lực</span>
+      <span *ngIf="!val">Không</span>
+    </span>
+
+    <!-- File -->
+    <span *ngSwitchCase="'file'">
+      <div *ngIf="val" class="file-display">
+        <ng-container *ngIf="isPdfUrl(val); else imageView">
+          <a [href]="val" target="_blank" rel="noopener" class="btn btn-link p-0">
+            <i class="fa fa-file-pdf text-danger me-2"></i>
+            {{ l('ViewPDF') }}
+          </a>
+        </ng-container>
+        <ng-template #imageView>
+          <div *ngIf="isImageUrl(val)" class="image-hover-container">
+            <p-image
+              [src]="val"
+              width="150"
+              [preview]="fld.fileConfig?.preview ?? true"
+              (onImageError)="onImageError($event, fld)"
+            ></p-image>
+
+            <!-- Overlay nút hover -->
+            <div class="overlay-buttons">
+              <a [href]="val" download class="btn btn-sm btn-light">
+                <i class="fa fa-download m-0"></i>
+              </a>
+            </div>
+          </div>
+          <span *ngIf="!isImageUrl(val)">
+            {{ val || '' }}
+          </span>
+        </ng-template>
+      </div>
+      <span *ngIf="!val"></span>
+    </span>
+
+    <!-- Radio -->
+    <span *ngSwitchCase="'radio'">
+      {{ getOptionLabel(fld, val) || '' }}
+    </span>
+
+    <!-- Badge -->
+    <span *ngSwitchCase="'badge'">
+      <span
+        *ngIf="val !== null && val !== undefined && val !== ''"
+        class="badge {{ getOption(fld, val)?.colorClass || 'badge-light-info' }}"
+      >
+        {{ getOptionLabel(fld, val) || val }}
+      </span>
+      <span *ngIf="val === null || val === undefined || val === ''"></span>
+    </span>
+
+    <!-- Number Formatted -->
+    <span *ngSwitchCase="'numberFormatted'">
+      {{ formatNumber(val) }}
+    </span>
+
+    <!-- Money -->
+    <span *ngSwitchCase="'money'">
+      {{ formatMoney(val) }}
+    </span>
+
+    <!-- Default -->
+    <span *ngSwitchDefault>{{ val || '' }}</span>
+  </ng-container>
+</ng-template>
+
+<!-- Template field display (render ng-template directly) -->
+<div *ngIf="field && field.type === 'template'" class="template-field-display">
+  <ng-container *ngTemplateOutlet="field.template"></ng-container>
+</div>
+
+<!-- Array field display -->
+<div *ngIf="field && field.type === 'array'" class="array-view-container mb-3">
+  <h5 *ngIf="field.label" class="mb-3">{{ field.label }}</h5>
+  <div *ngIf="!value || value.length === 0" class="text-muted">
+    {{ l('NoData') }}
+  </div>
+  <div *ngFor="let item of value; let idx = index" class="array-item-view mb-4 p-3 border rounded">
+    <h6 *ngIf="field.arrayConfig?.showIndex" class="mb-3 text-primary">{{ field.label }} {{ idx + 1 }}</h6>
+    <div class="row">
+      <div *ngFor="let arrayField of field.arrayConfig?.fields; trackBy: trackByFieldKey" [class]="getFieldColClass(arrayField)">
+        <div class="description-row">
+          <div class="description-title" [ngStyle]="getTitleStyle(arrayField)">{{ arrayField.label }}</div>
+          <div class="description-content" [ngStyle]="getContentStyle(arrayField)">
+            <ng-container *ngTemplateOutlet="fieldValueDisplay; context: { field: arrayField, value: item[arrayField.key] }"></ng-container>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TITLE (FULL ROW, NO CONTENT) -->
+<div
+  *ngIf="field?.type === 'title'"
+  class="description-row"
+  [ngStyle]="{
+    'border-bottom': field.showDivider === false ? 'none' : '1px ' + (field.dividerStyle ?? 'solid') + ' #e4e4e4'
+  }"
+>
+  <div
+    class="w-100 fw-bold d-flex align-items-center"
+    [ngClass]="field.titleConfig?.colorClass || 'text-primary'"
+    [ngStyle]="{
+      'font-size': field.titleConfig?.fontSize || '1rem'
+    }"
+  >
+    <i *ngIf="field.titleConfig?.icon" class="me-2" [class]="field.titleConfig.icon" style="color: currentColor"></i>
+
+    {{ l(field.titleConfig?.text || field.label) }}
+  </div>
+</div>
+
+<!-- Regular field display -->
+<div class="description-row" *ngIf="field && field.type !== 'array' && field.type !== 'title' && field.type !== 'template'">
+  <div class="description-title" [ngStyle]="titleStyle">{{ field.label }}</div>
+  <div class="description-content" [ngStyle]="contentStyle">
+    <ng-container *ngTemplateOutlet="fieldValueDisplay; context: { field: field, value: value }"></ng-container>
+  </div>
+</div>

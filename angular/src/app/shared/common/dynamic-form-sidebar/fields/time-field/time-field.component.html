@@ -1,0 +1,31 @@
+<div class="mb-3">
+  <label [for]="field.key" class="form-label">
+    {{ getFieldLabel() }}
+    <span *ngIf="isRequired()" class="text-danger">*</span>
+  </label>
+
+  <div class="input-group">
+    <p-calendar
+      class="w-100"
+      [name]="field.key"
+      [placeholder]="getPlaceholder()"
+      [required]="isRequired()"
+      [disabled]="field.disabled || saving"
+      [(ngModel)]="internalValue"
+      (ngModelChange)="onValueChange($event)"
+      [showIcon]="false"
+      [timeOnly]="true"
+      #fieldControl="ngModel"
+    >
+    </p-calendar>
+    <span class="input-group-text ps-3"><i class="pi pi-clock fs-5"></i></span>
+  </div>
+
+  <p *ngIf="field.description" class="text-muted">
+    {{ getDescription() }}
+  </p>
+
+  <p *ngIf="getError()" class="text-danger">
+    {{ getError() }}
+  </p>
+</div>

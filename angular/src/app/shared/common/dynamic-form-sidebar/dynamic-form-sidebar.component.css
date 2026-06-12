@@ -1,0 +1,922 @@
+.dynamic-form-sidebar {
+  width: 450px;
+}
+
+/* Large sidebar for better UX */
+.dynamic-form-sidebar.p-sidebar-lg {
+  width: 500px;
+}
+
+/* Ensure sidebar appears on top */
+.dynamic-form-sidebar .p-sidebar {
+  z-index: 1100 !important;
+}
+
+/* Force right position */
+.dynamic-form-sidebar.p-sidebar-right {
+  right: 0 !important;
+  left: auto !important;
+  top: 0 !important;
+  bottom: 0 !important;
+}
+
+/* Header styling */
+.dynamic-form-sidebar .p-sidebar-header {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--surface-border);
+  background: #f8f9fa;
+}
+
+.dynamic-form-sidebar .p-sidebar-header h4 {
+  color: var(--text-color);
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Close button styling */
+.dynamic-form-sidebar .btn-close {
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  opacity: 0.6;
+  padding: 0.25rem;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dynamic-form-sidebar .btn-close:hover {
+  opacity: 1;
+}
+
+.dynamic-form-sidebar .btn-close:before {
+  content: "×";
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+/* Content styling */
+.dynamic-form-sidebar .p-sidebar-content {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Inline Tab Navigation Styling - Orange theme with rounded corners */
+.inline-tabs-container .tab-navigation {
+  background: transparent;
+  border-bottom: none;
+  padding: 0;
+  margin-bottom: 1rem;
+  display: flex;
+  justify-content: center;
+}
+
+.inline-tabs-container .nav-tabs {
+  border-bottom: none;
+  margin-bottom: 0;
+  gap: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.inline-tabs-container .nav-link {
+  border: 1px solid #e9ecef;
+  background: #ffffff;
+  color: #6c757d;
+  font-weight: 500;
+  padding: 0.75rem 1.25rem;
+  margin-bottom: 0;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  border-radius: 25px;
+  /* Rounded tabs like in the image */
+  position: relative;
+  text-decoration: none;
+  min-height: 40px;
+  font-size: 0.875rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.inline-tabs-container .nav-link:hover {
+  color: #ff7300;
+  /* Orange hover color */
+  background: #fff3e6;
+  /* Light orange background */
+  border-color: #ff7300;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(255, 115, 0, 0.15);
+}
+
+.inline-tabs-container .nav-link.active {
+  color: #ffffff;
+  background: linear-gradient(135deg, #ff7300 0%, #ff8c42 100%);
+  /* Orange gradient like in image */
+  border-color: #ff7300;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(255, 115, 0, 0.3);
+  transform: translateY(-1px);
+}
+
+.inline-tabs-container .nav-link.active:hover {
+  color: #ffffff;
+  background: linear-gradient(135deg, #e85d00 0%, #ff7300 100%);
+  /* Darker orange on hover */
+  border-color: #e85d00;
+}
+
+.inline-tabs-container .nav-link.disabled {
+  color: #adb5bd;
+  cursor: not-allowed;
+  background: #f8f9fa;
+  border-color: #e9ecef;
+  box-shadow: none;
+  transform: none;
+}
+
+.inline-tabs-container .nav-link.disabled:hover {
+  color: #adb5bd;
+  background: #f8f9fa;
+  border-color: #e9ecef;
+  transform: none;
+  box-shadow: none;
+}
+
+.inline-tabs-container .nav-link i {
+  font-size: 0.75rem;
+  margin-right: 0.5rem;
+}
+
+/* Tab Content Styling */
+.inline-tabs-container .tab-content {
+  padding: 10px;
+}
+
+.inline-tabs-container .tab-pane {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive design for inline tabs */
+@media (max-width: 768px) {
+  .inline-tabs-container .nav-tabs {
+    gap: 0.25rem;
+  }
+
+  .inline-tabs-container .nav-link {
+    padding: 0.5rem 1rem;
+    font-size: 0.8rem;
+    min-height: 36px;
+    border-radius: 20px;
+  }
+
+  .inline-tabs-container .nav-link i {
+    font-size: 0.7rem;
+    margin-right: 0.25rem;
+  }
+
+  .inline-tabs-container .tab-content {
+    padding: 1rem;
+    border-radius: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .inline-tabs-container .nav-tabs {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .inline-tabs-container .nav-link {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+/* Tab Content */
+.dynamic-form-content {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.form-body {
+  padding-left: 1.4rem !important;
+  padding-right: 1.4rem !important;
+  padding-bottom: 60px !important;
+}
+
+/* Form field styling */
+.form-label {
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  color: var(--text-color);
+}
+
+.text-error {
+  color: #dc3545;
+}
+
+.text-danger {
+  color: #dc3545;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+}
+
+.text-muted {
+  color: #6c757d;
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+/* Footer styling */
+.dynamic-form-sidebar .p-sidebar-footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--surface-border);
+  background: #f8f9fa;
+  margin-top: auto;
+}
+
+/* Button styling */
+.btn-outline {
+  border: 1px solid #666666 !important;
+  color: #666666;
+}
+
+.btn-outline:hover {
+  background-color: #6c757d;
+  color: white;
+}
+
+.btn.blue {
+  background-color: #007bff;
+  border-color: #007bff;
+}
+
+.btn.blue:hover {
+  background-color: #0056b3;
+  border-color: #0056b3;
+}
+
+/* Form controls */
+.form-control:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+/* PrimeNG dropdown and calendar in forms */
+.dynamic-form-sidebar p-dropdown,
+.dynamic-form-sidebar p-calendar {
+  width: 100%;
+}
+
+.dynamic-form-sidebar .p-dropdown,
+.dynamic-form-sidebar .p-calendar .p-inputtext {
+  width: 100%;
+}
+
+/* Prevent long dropdown values from overflowing form layout */
+:host ::ng-deep .dropdown-ellipsis .p-dropdown {
+  min-width: 0;
+}
+
+:host ::ng-deep .dropdown-ellipsis .p-dropdown-label {
+  display: block !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+::ng-deep .dropdown-ellipsis-panel {
+  width: min(520px, calc(100vw - 24px)) !important;
+  max-width: calc(100vw - 24px) !important;
+}
+
+::ng-deep .dropdown-ellipsis-panel .p-dropdown-items-wrapper {
+  overflow-x: hidden !important;
+}
+
+::ng-deep .dropdown-ellipsis-panel .p-dropdown-item,
+::ng-deep .dropdown-ellipsis-panel .p-dropdown-item .p-dropdown-item-text {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+/* Date picker with icon styling */
+.dynamic-form-sidebar .input-group p-calendar {
+  flex: 1;
+}
+
+.dynamic-form-sidebar .input-group .input-group-text {
+  background-color: #f5f8fa;
+  border-left: 0;
+  border-color: #e4e6ea;
+  cursor: pointer;
+}
+
+.dynamic-form-sidebar .input-group .input-group-text i {
+  color: #7e8299;
+}
+
+.dynamic-form-sidebar .input-group p-calendar .p-inputtext {
+  border-right: 0;
+}
+
+.dynamic-form-sidebar .input-group:focus-within .input-group-text {
+  border-color: #009ef7;
+}
+
+.dynamic-form-sidebar .input-group:focus-within .input-group-text i {
+  color: #009ef7;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .dynamic-form-sidebar,
+  .dynamic-form-sidebar.p-sidebar-lg {
+    width: 100vw;
+  }
+
+  /* Adjust form layout for mobile */
+  .dynamic-form-sidebar .row>* {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .form-body {
+    padding: 1rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Single column layout on very small screens */
+  .dynamic-form-sidebar .col-1,
+  .dynamic-form-sidebar .col-2,
+  .dynamic-form-sidebar .col-3,
+  .dynamic-form-sidebar .col-4,
+  .dynamic-form-sidebar .col-5,
+  .dynamic-form-sidebar .col-6,
+  .dynamic-form-sidebar .col-7,
+  .dynamic-form-sidebar .col-8,
+  .dynamic-form-sidebar .col-9,
+  .dynamic-form-sidebar .col-10,
+  .dynamic-form-sidebar .col-11 {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}
+
+/* Loading state */
+.btn[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Form validation */
+.form-control.ng-invalid.ng-touched {
+  border-color: #dc3545;
+}
+
+.form-control.ng-invalid.ng-touched:focus {
+  border-color: #dc3545;
+  box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+}
+
+/* Form check (checkbox) styling */
+.form-check {
+  padding-left: 0;
+  display: flex;
+  align-items: flex-start;
+  min-height: 1.5rem;
+}
+
+.form-check-input {
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.25rem;
+  margin-right: 0.75rem;
+  vertical-align: top;
+  background-color: #fff;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  border: 1px solid #adb5bd;
+  appearance: none;
+  print-color-adjust: exact;
+  border-radius: 0.25rem;
+  flex-shrink: 0;
+}
+
+.form-check-input:checked {
+  background-color: #0d6efd;
+  border-color: #0d6efd;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+}
+
+.form-check-input:focus {
+  border-color: #86b7fe;
+  outline: 0;
+  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+.form-check-input:disabled {
+  pointer-events: none;
+  filter: none;
+  opacity: 0.5;
+}
+
+.form-check-label {
+  color: #212529;
+  font-weight: 500;
+  cursor: pointer;
+  line-height: 1.5;
+  margin-bottom: 0;
+}
+
+/* Custom form check styling */
+.form-check-custom .form-check-input {
+  border-radius: 0.475rem;
+}
+
+.form-check-custom .form-check-input:checked {
+  background-color: #009ef7;
+  border-color: #009ef7;
+}
+
+.form-check-custom .form-check-input:focus {
+  border-color: #7cb9f7;
+  box-shadow: 0 0 0 0.25rem rgba(0, 158, 247, 0.25);
+}
+
+/* Solid form check styling */
+.form-check-solid .form-check-input {
+  background-color: #f5f8fa;
+  border-color: #e4e6ea;
+}
+
+.form-check-solid .form-check-input:checked {
+  background-color: #009ef7;
+  border-color: #009ef7;
+}
+
+.form-check-solid .form-check-input:focus {
+  background-color: #f5f8fa;
+  border-color: #7cb9f7;
+  box-shadow: 0 0 0 0.25rem rgba(0, 158, 247, 0.25);
+}
+
+.form-check-solid .form-check-input:disabled {
+  background-color: #eff2f5;
+  border-color: #e4e6ea;
+}
+
+/* Remove PrimeNG checkbox related CSS as we're now using native checkboxes */
+.dynamic-form-sidebar .p-checkbox {
+  display: none;
+}
+
+/* Switch Slider Styles */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 24px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  transition: 0.4s;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 16px;
+  width: 16px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  transition: 0.4s;
+}
+
+input:checked+.slider {
+  background-color: #009ef7;
+}
+
+input:focus+.slider {
+  box-shadow: 0 0 1px #009ef7;
+}
+
+input:checked+.slider:before {
+  transform: translateX(30px);
+}
+
+input:disabled+.slider {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Rounded sliders */
+.slider.round {
+  border-radius: 24px;
+}
+
+.slider.round:before {
+  border-radius: 50%;
+}
+
+/* Layout classes */
+.col-1 {
+  flex: 0 0 8.333333%;
+  max-width: 8.333333%;
+}
+
+.col-2 {
+  flex: 0 0 16.666667%;
+  max-width: 16.666667%;
+}
+
+.col-3 {
+  flex: 0 0 25%;
+  max-width: 25%;
+}
+
+.col-4 {
+  flex: 0 0 33.333333%;
+  max-width: 33.333333%;
+}
+
+.col-5 {
+  flex: 0 0 41.666667%;
+  max-width: 41.666667%;
+}
+
+.col-6 {
+  flex: 0 0 50%;
+  max-width: 50%;
+}
+
+.col-7 {
+  flex: 0 0 58.333333%;
+  max-width: 58.333333%;
+}
+
+.col-8 {
+  flex: 0 0 66.666667%;
+  max-width: 66.666667%;
+}
+
+.col-9 {
+  flex: 0 0 75%;
+  max-width: 75%;
+}
+
+.col-10 {
+  flex: 0 0 83.333333%;
+  max-width: 83.333333%;
+}
+
+.col-11 {
+  flex: 0 0 91.666667%;
+  max-width: 91.666667%;
+}
+
+.col-12 {
+  flex: 0 0 100%;
+  max-width: 100%;
+}
+
+/* Row spacing for dynamic layout */
+.dynamic-form-sidebar .row {
+  margin-left: -0.5rem;
+  margin-right: -0.5rem;
+}
+
+.dynamic-form-sidebar .row>* {
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 60px;
+  height: 28px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 5px;
+    left: 0;
+    right: 0px;
+    bottom: -5px;
+    background-color: #ccc;
+    transition: .4s;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 24px;
+  width: 24px;
+  left: 4px;
+  bottom: 2px;
+  background-color: white;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+input:checked+.slider {
+  background-color: var(--primary-color);
+}
+
+input:focus+.slider {
+  box-shadow: 0 0 1px var(--primary-color);
+}
+
+input:checked+.slider:before {
+  -webkit-transform: translateX(30px);
+  -ms-transform: translateX(30px);
+  transform: translateX(30px);
+}
+
+/* Rounded sliders */
+.slider.round {
+  border-radius: 34px;
+}
+
+.slider.round:before {
+  border-radius: 50%;
+}
+
+.image-background {
+  width: 100%;
+  display: block;
+  margin: 0rem auto 0 auto;
+  /* Căn giữa ảnh */
+  border-radius: 8px;
+  /* Tuỳ chọn: bo góc cho đẹp */
+}
+
+/* File Upload Styling */
+.upload-controls {
+  min-height: 42px;
+}
+
+.upload-button {
+  height: 38px;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+.upload-button {
+  height: 38px;
+  padding: 6px 12px;
+  font-size: 14px;
+  border: 1px dotted black !important;
+}
+
+.file-input-hidden {
+  display: none;
+}
+
+.file-preview-center {
+  text-align: center;
+}
+
+.file-preview-tab {
+  text-align: center;
+  margin-top: 8px;
+}
+
+.file-info-compact {
+  padding: 2px 8px;
+}
+
+.tab-label {
+  color: var(--primary-color);
+}
+
+.tabview-category .p-tabview .p-tabview-nav {
+  justify-content: space-around;
+}
+
+.hidden-field {
+  display: none !important;
+}
+@media (max-width: 576px) {
+  .col-sm-1{flex:0 0 8.333333%;max-width:8.333333%}
+  .col-sm-2{flex:0 0 16.666667%;max-width:16.666667%}
+  .col-sm-3{flex:0 0 25%;max-width:25%}
+  .col-sm-4{flex:0 0 33.333333%;max-width:33.333333%}
+  .col-sm-5{flex:0 0 41.666667%;max-width:41.666667%}
+  .col-sm-6{flex:0 0 50%;max-width:50%}
+  .col-sm-7{flex:0 0 58.333333%;max-width:58.333333%}
+  .col-sm-8{flex:0 0 66.666667%;max-width:66.666667%}
+  .col-sm-9{flex:0 0 75%;max-width:75%}
+  .col-sm-10{flex:0 0 83.333333%;max-width:83.333333%}
+  .col-sm-11{flex:0 0 91.666667%;max-width:91.666667%}
+  .col-sm-12{flex:0 0 100%;max-width:100%}
+}
+@media (min-width: 576px) {
+  .col-sm-1{flex:0 0 8.333333%;max-width:8.333333%}
+  .col-sm-2{flex:0 0 16.666667%;max-width:16.666667%}
+  .col-sm-3{flex:0 0 25%;max-width:25%}
+  .col-sm-4{flex:0 0 33.333333%;max-width:33.333333%}
+  .col-sm-5{flex:0 0 41.666667%;max-width:41.666667%}
+  .col-sm-6{flex:0 0 50%;max-width:50%}
+  .col-sm-7{flex:0 0 58.333333%;max-width:58.333333%}
+  .col-sm-8{flex:0 0 66.666667%;max-width:66.666667%}
+  .col-sm-9{flex:0 0 75%;max-width:75%}
+  .col-sm-10{flex:0 0 83.333333%;max-width:83.333333%}
+  .col-sm-11{flex:0 0 91.666667%;max-width:91.666667%}
+  .col-sm-12{flex:0 0 100%;max-width:100%}
+}
+@media (min-width: 768px) {
+  .col-md-1{flex:0 0 8.333333%;max-width:8.333333%}
+  .col-md-2{flex:0 0 16.666667%;max-width:16.666667%}
+  .col-md-3{flex:0 0 25%;max-width:25%}
+  .col-md-4{flex:0 0 33.333333%;max-width:33.333333%}
+  .col-md-5{flex:0 0 41.666667%;max-width:41.666667%}
+  .col-md-6{flex:0 0 50%;max-width:50%}
+  .col-md-7{flex:0 0 58.333333%;max-width:58.333333%}
+  .col-md-8{flex:0 0 66.666667%;max-width:66.666667%}
+  .col-md-9{flex:0 0 75%;max-width:75%}
+  .col-md-10{flex:0 0 83.333333%;max-width:83.333333%}
+  .col-md-11{flex:0 0 91.666667%;max-width:91.666667%}
+  .col-md-12{flex:0 0 100%;max-width:100%}
+}
+@media (min-width: 992px) {
+  .col-lg-1{flex:0 0 8.333333%;max-width:8.333333%}
+  .col-lg-2{flex:0 0 16.666667%;max-width:16.666667%}
+  .col-lg-3{flex:0 0 25%;max-width:25%}
+  .col-lg-4{flex:0 0 33.333333%;max-width:33.333333%}
+  .col-lg-5{flex:0 0 41.666667%;max-width:41.666667%}
+  .col-lg-6{flex:0 0 50%;max-width:50%}
+  .col-lg-7{flex:0 0 58.333333%;max-width:58.333333%}
+  .col-lg-8{flex:0 0 66.666667%;max-width:66.666667%}
+  .col-lg-9{flex:0 0 75%;max-width:75%}
+  .col-lg-10{flex:0 0 83.333333%;max-width:83.333333%}
+  .col-lg-11{flex:0 0 91.666667%;max-width:91.666667%}
+  .col-lg-12{flex:0 0 100%;max-width:100%}
+}
+@media (min-width: 1200px) {
+  .col-xl-1{flex:0 0 8.333333%;max-width:8.333333%}
+  .col-xl-2{flex:0 0 16.666667%;max-width:16.666667%}
+  .col-xl-3{flex:0 0 25%;max-width:25%}
+  .col-xl-4{flex:0 0 33.333333%;max-width:33.333333%}
+  .col-xl-5{flex:0 0 41.666667%;max-width:41.666667%}
+  .col-xl-6{flex:0 0 50%;max-width:50%}
+  .col-xl-7{flex:0 0 58.333333%;max-width:58.333333%}
+  .col-xl-8{flex:0 0 66.666667%;max-width:66.666667%}
+  .col-xl-9{flex:0 0 75%;max-width:75%}
+  .col-xl-10{flex:0 0 83.333333%;max-width:83.333333%}
+  .col-xl-11{flex:0 0 91.666667%;max-width:91.666667%}
+  .col-xl-12{flex:0 0 100%;max-width:100%}
+}
+@media (max-width: 420px) {
+  /* Mọi cột -> 1 cột, tránh tràn ngang */
+  [class*="col-"] {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Khoảng cách và kích thước chữ gọn lại */
+  .description-row,
+  .form-row,
+  .row { margin-left: 0; margin-right: 0; }
+  .description-title,
+  .field-label { font-size: 0.9rem; line-height: 1.2; }
+  .description-content { font-size: 0.95rem; }
+
+  /* PrimeNG inputs compact */
+  .p-inputtext,
+  .p-dropdown .p-dropdown-label,
+  .p-multiselect .p-multiselect-label,
+  .p-calendar .p-inputtext {
+    padding: 0.4rem 0.5rem;
+    font-size: 0.95rem;
+  }
+
+  .p-dropdown, .p-multiselect, .p-calendar, .p-inputnumber, .p-inputtext { width: 100%; }
+
+  /* Radio/checkbox nhỏ lại một chút để đỡ chật */
+  .p-radiobutton, .p-checkbox { transform: scale(0.95); transform-origin: left center; }
+
+  /* TabView: cho phép scroll ngang, không wrap chữ dài */
+  .p-tabview .p-tabview-nav-container { overflow-x: auto; }
+  .p-tabview .p-tabview-nav {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+  .p-tabview .p-tabview-nav li { flex: 0 0 auto; margin-right: .25rem; }
+  .p-tabview .p-tabview-nav li .p-tabview-nav-link { padding: .4rem .6rem; }
+
+  /* Khu upload ảnh: xếp 1 cột khi siêu hẹp */
+  .image-grid, .upload-grid {
+    display: grid;
+    grid-template-columns: 1fr !important;
+    gap: 8px;
+  }
+
+  /* Footer nút hành động dính dưới cùng, không bị khuất */
+  .form-actions, .dialog-footer, .sidebar-footer {
+    position: sticky;
+    bottom: 0;
+    background: #fff;
+    padding: .5rem .75rem;
+    box-shadow: 0 -4px 10px rgba(0,0,0,.05);
+    z-index: 2;
+  }
+
+  /* Giảm padding tổng thể để thêm không gian hiển thị */
+  .dynamic-form-wrapper,
+  .sidebar-content,
+  .p-sidebar .p-sidebar-content {
+    padding: .5rem .75rem !important;
+  }
+}
+:host ::ng-deep .p-dialog {
+  width: 100vw !important;
+  max-width: 480px;
+}
+@media (max-width: 420px) {
+  :host ::ng-deep .p-dialog { max-width: 100vw; }
+  :host ::ng-deep .p-dialog-content { padding: .5rem .75rem; }
+}
+.status-line{
+    top: 8px;
+    position: relative;
+    left: 10px;
+}
+
+/* Array item card styling with border separator */
+.array-item-card {
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  transition: box-shadow 0.2s ease;
+}
+
+.array-item-card:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.array-item-card .card-body {
+  padding: 1.25rem;
+}
+
+
+/* Force disabled style to match BOT (text input) */
+:host ::ng-deep .dynamic-form-sidebar .p-dropdown.p-disabled {
+  background-color: #eff2f5 !important;
+  border: 1px solid #e8e9f0 !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+}
+
+:host ::ng-deep .dynamic-form-sidebar .p-dropdown.p-disabled .p-dropdown-label {
+  color: #a1a5b7 !important;
+  opacity: 1 !important;
+}

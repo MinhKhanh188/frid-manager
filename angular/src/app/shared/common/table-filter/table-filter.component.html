@@ -1,0 +1,600 @@
+<div class="card card-border border bg-light h-100">
+  <div class="card-body filter-bg table-filter" [ngClass]="{ row: hasCustomClassFilters }">
+    <!-- Basic Filters -->
+    <ng-container *ngFor="let col of basicFilters">
+      <div
+        *ngIf="!col.hidden"
+        [ngClass]="(col.class || 'mb-5') + (col.type === 'dateRangeRow' && col.halfDateRange ? ' date-range-adjust' : '')"
+      >
+        <div *ngIf="col.type == 'text'">
+          <label class="form-label" [for]="col.key + 'Filter'" [ngClass]="{ 'is-invalid-label': isFieldInvalid(col) }">
+            {{ l(col.label) }}
+            <span *ngIf="col.required" class="text-danger">*</span>
+          </label>
+          <div class="position-relative">
+            <input
+              type="text"
+              class="form-control pe-7"
+              [name]="col.key"
+              [(ngModel)]="filterValues[col.key]"
+              [ngClass]="{ 'is-invalid': isFieldInvalid(col) }"
+              (keyup.enter)="onSearch(filterAndControlConfig.search, true)"
+              [placeholder]="l(col.placeholder) ?? lLower('InputCommon', col.label)"
+              [required]="col.required"
+            />
+            <i class="fa-solid fa-search position-absolute end-0 top-50 translate-middle-y me-3 text-muted"></i>
+          </div>
+        </div>
+        <div *ngIf="col.type == 'select'">
+          <label class="form-label" [for]="col.key + 'Filter'" [ngClass]="{ 'is-invalid-label': isFieldInvalid(col) }">
+            {{ l(col.label) }}
+            <span *ngIf="col.required" class="text-danger">*</span>
+          </label>
+
+          <!-- Lazy Load Dropdown -->
+          <ng-container *ngIf="col.dropdownConfig.lazyLoad">
+            <p-dropdown
+              [ngClass]="{ 'is-invalid': isFieldInvalid(col) }"
+              [ngModelOptions]="{ standalone: true }"
+              [options]="getDropdownOptions(col.key)"
+              [optionLabel]="col.dropdownConfig.optionLabel"
+              [optionValue]="col.dropdownConfig.optionValue"
+              [(ngModel)]="filterValues[col.key]"
+              [showClear]="!col.required"
+              appendTo="body"
+              [placeholder]="l(col.placeholder) ?? l('SelectAll') ?? lLower('SelectCommon', col.label)"
+              [filter]="col.dropdownConfig.allowSearch !== false"
+              [virtualScroll]="true"
+              [virtualScrollItemSize]="38"
+              [lazy]="true"
+              [disabled]="col.disabled"
+              [required]="col.required"
+              (onChange)="onFilterChange(col, filterValues[col.key])"
+              (onFilter)="onFilterInputChange(col.key, $event)"
+              (onShow)="onDropdownShow(col.key)"
+              (onHide)="onDropdownHide(col.key)"
+              (onClear)="onDropdownClear(col.key)"
+              (onLazyLoad)="onVirtualScrollLazyLoad(col.key, $event)"
+            >
+            </p-dropdown>
+          </ng-container>
+
+          <!-- Standard Dropdown (non-lazy) -->
+          <ng-container *ngIf="!col.dropdownConfig.lazyLoad && col.dropdownConfig.options | async as opts">
+            <p-dropdown
+              [ngClass]="{ 'is-invalid': isFieldInvalid(col) }"
+              [ngModelOptions]="{ standalone: true }"
+              [options]="opts"
+              [optionLabel]="col.dropdownConfig.optionLabel"
+              [optionValue]="col.dropdownConfig.optionValue"
+              [(ngModel)]="filterValues[col.key]"
+              appendTo="body"
+              [placeholder]="l(col.placeholder) ?? l('SelectAll') ?? lLower('SelectCommon', col.label)"
+              [filter]="col.dropdownConfig.allowSearch || opts.length > 20"
+              [filterBy]="col.dropdownConfig.filterBy || col.dropdownConfig.optionLabel"
+              [styleClass]="col.dropdownConfig.styleClass || ''"
+              [disabled]="col.disabled"
+              [required]="col.required"
+              (onChange)="onFilterChange(col, filterValues[col.key])"
+              [showClear]="!col.required"
+            >
+              <!-- Selected Item Template -->
+              <ng-template *ngIf="col.dropdownConfig.selectedItemTemplate === 'custom'" pTemplate="selectedItem" let-selectedOption>
+                <div class="flex align-items-center gap-2">
+                  <div>{{ selectedOption[col.dropdownConfig.optionLabel] }}</div>
+                </div>
+              </ng-template>
+
+              <!-- Item Template -->
+              <ng-template *ngIf="col.dropdownConfig.itemTemplate === 'custom'" let-item pTemplate="item">
+                <div class="flex align-items-center gap-2">
+                  <div>{{ item[col.dropdownConfig.optionLabel] }}</div>
+                </div>
+              </ng-template>
+            </p-dropdown>
+          </ng-container>
+        </div>
+
+        <div *ngIf="col.type == 'multiSelect'">
+          <label class="form-label">
+            {{ l(col.label) }}
+            <span *ngIf="col.required" class="text-danger">*</span>
+          </label>
+          <ng-container *ngIf="col.dropdownConfig.options | async as opts">
+            <p-multiSelect
+              [ngClass]="{ 'is-invalid': isFieldInvalid(col) }"
+              [ngModelOptions]="{ standalone: true }"
+              [options]="opts"
+              [optionLabel]="col.dropdownConfig.optionLabel"
+              [optionValue]="col.dropdownConfig.optionValue"
+              [(ngModel)]="filterValues[col.key]"
+              [showClear]="!col.required"
+              appendTo="body"
+              [placeholder]="l(col.placeholder) ?? l('SelectAll') ?? lLower('SelectCommon', col.label)"
+              [required]="col.required"
+              (ngModelChange)="onSearch()"
+            >
+            </p-multiSelect>
+          </ng-container>
+        </div>
+
+        <div *ngIf="col.type == 'number'" class="">
+          <label class="form-label" [for]="col.key + 'Filter'" [ngClass]="{ 'is-invalid-label': isFieldInvalid(col) }">
+            {{ l(col.label) }}
+            <span *ngIf="col.required" class="text-danger">*</span>
+          </label>
+          <input
+            type="number"
+            class="form-control"
+            [name]="col.key"
+            [(ngModel)]="filterValues[col.key]"
+            [required]="col.required"
+            (keyup.enter)="onSearch(filterAndControlConfig.search, true)"
+            [ngClass]="{ 'is-invalid': isFieldInvalid(col) }"
+            (change)="onFilterChange(col, filterValues[col.key])"
+            [placeholder]="l(col.placeholder) ?? lLower('InputCommon', col.label)"
+            [min]="col.min"
+            [max]="col.max"
+            [step]="col.step ?? 'any'"
+          />
+        </div>
+
+        <!-- Number Range -->
+        <div *ngIf="col.type == 'numberRange'" class="number-range">
+          <label class="form-label" for="SearchText" [ngClass]="{ 'is-invalid-label': isFieldInvalid(col) }">
+            {{ l(col.label) }}
+            <span *ngIf="col.required" class="text-danger">*</span>
+          </label>
+          <div class="d-flex gap-6 number-range-container">
+            <div class="flex-fill">
+              <input
+                type="number"
+                class="form-control"
+                [(ngModel)]="filterValues['min' + col.key]"
+                name="{{ 'min' + col.key }}"
+                [ngModelOptions]="{ standalone: true }"
+                [placeholder]="l(col.placeholder?.[0]) ?? l('From')"
+                [min]="col.min"
+                [max]="filterValues['max' + col.key] ?? col.max"
+                [step]="col.step ?? 'any'"
+                [required]="col.required"
+                (change)="onFilterChange(col, filterValues['min' + col.key])"
+                (keyup.enter)="onSearch()"
+              />
+            </div>
+
+            <div class="flex-fill">
+              <input
+                type="number"
+                class="form-control"
+                [(ngModel)]="filterValues['max' + col.key]"
+                name="{{ 'max' + col.key }}"
+                [ngModelOptions]="{ standalone: true }"
+                [placeholder]="l(col.placeholder?.[1]) ?? l('To')"
+                [min]="filterValues['min' + col.key] ?? col.min"
+                [max]="col.max"
+                [step]="col.step ?? 'any'"
+                [required]="col.required"
+                (change)="onFilterChange(col, filterValues['max' + col.key])"
+                (keyup.enter)="onSearch()"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Checkbox -->
+        <div *ngIf="col.type == 'checkbox'" class="mb-5" class="btn-checkbox">
+          <label class="form-label" [for]="col.key + 'Filter'">
+            {{ l(col.label) }}
+          </label>
+
+          <div class="input-group">
+            <label class="switch">
+              <input
+                type="checkbox"
+                [id]="col.key + 'Filter'"
+                [name]="col.key"
+                [(ngModel)]="filterValues[col.key]"
+                (ngModelChange)="onFilterChange(col, filterValues[col.key])"
+                class="form-control"
+              />
+              <span class="slider round"></span>
+            </label>
+          </div>
+
+          <p *ngIf="col.description" class="text-muted d-block mt-1">
+            {{ l(col.description) }}
+          </p>
+        </div>
+
+        <div *ngIf="col.type == 'dateRange'" class="row">
+          <label class="form-label" for="SearchText" [ngClass]="{ 'is-invalid-label': isFieldInvalid(col) }">
+            {{ l(col.label) }}
+            <span *ngIf="col.required" class="text-danger">*</span>
+          </label>
+
+          <div class="col-6">
+            <div class="input-group">
+              <p-calendar
+                class="w-100"
+                [ngClass]="{ 'is-invalid': isPartInvalid(col, 'min') }"
+                [(ngModel)]="filterValues['min' + col.key]"
+                name="{{ 'min' + col.key }}"
+                [ngModelOptions]="{ standalone: true }"
+                [monthNavigator]="true"
+                [yearNavigator]="true"
+                [showTime]="col.showTime ?? false"
+                [dateFormat]="col.formatDate ? col.formatDate : 'dd/mm/yy'"
+                [showSeconds]="col.showSeconds ?? false"
+                [hourFormat]="col.hourFormat ?? '24'"
+                appendTo="body"
+                showIcon="true"
+                [icon]="'fa fa-calendar'"
+                [placeholder]="l(col.placeholder[0])"
+                [maxDate]="filterValues['max' + col.key] ? filterValues['max' + col.key] : undefined"
+                (onSelect)="filterAndControlConfig.isCheckRequired ? onSearch() : filterAndControlConfig.search(filterValues)"
+                [readonlyInput]="col.readonlyInput"
+                yearRange="1900:2100"
+              ></p-calendar>
+            </div>
+          </div>
+
+          <div class="col-6">
+            <div class="input-group">
+              <p-calendar
+                class="w-100"
+                [(ngModel)]="filterValues['max' + col.key]"
+                [ngClass]="{ 'is-invalid': isPartInvalid(col, 'max') }"
+                name="{{ 'max' + col.key }}"
+                [ngModelOptions]="{ standalone: true }"
+                [monthNavigator]="true"
+                [yearNavigator]="true"
+                [showTime]="col.showTime ?? false"
+                [dateFormat]="col.formatDate ? col.formatDate : 'dd/mm/yy'"
+                [showSeconds]="col.showSeconds ?? false"
+                [hourFormat]="col.hourFormat ?? '24'"
+                [minDate]="filterValues['min' + col.key] ? filterValues['min' + col.key] : undefined"
+                [placeholder]="l(col.placeholder[1])"
+                appendTo="body"
+                showIcon="true"
+                [icon]="'fa fa-calendar'"
+                (onSelect)="filterAndControlConfig.isCheckRequired ? onSearch() : filterAndControlConfig.search(filterValues)"
+                [readonlyInput]="col.readonlyInput"
+                yearRange="1900:2100"
+              ></p-calendar>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="col.type == 'dateRangeRow'" class="date-range">
+          <label class="form-label" for="SearchText" [ngClass]="{ 'is-invalid-label': isFieldInvalid(col) }">
+            {{ l(col.label) }}
+            <span *ngIf="col.required" class="text-danger">*</span>
+          </label>
+          <div class="d-flex gap-6 date-range-container">
+            <div class="flex-fill">
+              <div class="input-group">
+                <p-calendar
+                  class="w-100"
+                  [ngClass]="{ 'is-invalid': isPartInvalid(col, 'min') }"
+                  [(ngModel)]="filterValues['min' + col.key]"
+                  name="{{ 'min' + col.key }}"
+                  [ngModelOptions]="{ standalone: true }"
+                  [view]="col.view ?? 'date'"
+                  [monthNavigator]="(col.view ?? 'date') === 'date'"
+                  [yearNavigator]="true"
+                  [showTime]="col.showTime ?? false"
+                  [dateFormat]="col.formatDate ? col.formatDate : 'dd/mm/yy'"
+                  [showSeconds]="col.showSeconds ?? false"
+                  [hourFormat]="col.hourFormat ?? '24'"
+                  appendTo="body"
+                  [disabled]="col.disabled"
+                  [placeholder]="l(col.placeholder[0])"
+                  [maxDate]="filterValues['max' + col.key] ? filterValues['max' + col.key] : maxDate"
+                  [minDate]="minDate"
+                  [required]="col.required"
+                  showIcon="true"
+                  [icon]="'fa fa-calendar'"
+                  (onSelect)="filterAndControlConfig.isCheckRequired ? onSearch() : filterAndControlConfig.search(filterValues)"
+                  [readonlyInput]="col.readonlyInput"
+                  yearRange="1900:2100"
+                ></p-calendar>
+              </div>
+            </div>
+
+            <div class="flex-fill">
+              <div class="input-group">
+                <p-calendar
+                  class="w-100"
+                  [ngClass]="{ 'is-invalid': isPartInvalid(col, 'max') }"
+                  [(ngModel)]="filterValues['max' + col.key]"
+                  name="{{ 'max' + col.key }}"
+                  [ngModelOptions]="{ standalone: true }"
+                  [view]="col.view ?? 'date'"
+                  [monthNavigator]="(col.view ?? 'date') === 'date'"
+                  [yearNavigator]="true"
+                  [showTime]="col.showTime ?? false"
+                  [minDate]="filterValues['min' + col.key] ? filterValues['min' + col.key] : minDate"
+                  [maxDate]="maxDate"
+                  [placeholder]="l(col.placeholder[1])"
+                  [dateFormat]="col.formatDate ? col.formatDate : 'dd/mm/yy'"
+                  [showSeconds]="col.showSeconds ?? false"
+                  [hourFormat]="col.hourFormat ?? '24'"
+                  appendTo="body"
+                  showIcon="true"
+                  [icon]="'fa fa-calendar'"
+                  [disabled]="col.disabled"
+                  [required]="col.required"
+                  (onSelect)="filterAndControlConfig.isCheckRequired ? onSearch() : filterAndControlConfig.search(filterValues)"
+                  [readonlyInput]="col.readonlyInput"
+                  yearRange="1900:2100"
+                ></p-calendar>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="col.type == 'date'">
+          <label class="form-label" for="SearchText">
+            {{ l(col.label) }}
+            <span *ngIf="col.required" class="text-danger">*</span>
+          </label>
+
+          <div class="input-group">
+            <p-calendar
+              class="w-100"
+              [ngClass]="{ 'is-invalid': isFieldInvalid(col) }"
+              [(ngModel)]="filterValues[col.key]"
+              name="{{ col.key }}"
+              [ngModelOptions]="{ standalone: true }"
+              [monthNavigator]="true"
+              [yearNavigator]="true"
+              [disabled]="col.disabled"
+              [showTime]="col.showTime ?? false"
+              [dateFormat]="col.formatDate ? col.formatDate : 'dd/mm/yy'"
+              [showSeconds]="col.showSeconds ?? false"
+              [hourFormat]="col.hourFormat ?? '24'"
+              [view]="col.view ?? 'date'"
+              [minDate]="col.validation?.minDate"
+              [maxDate]="col.validation?.maxDate"
+              appendTo="body"
+              showIcon="true"
+              [icon]="'fa fa-calendar'"
+              [placeholder]="l(col.placeholder)"
+              [required]="col.required"
+              (onSelect)="!col.isOnChange ? onSearch() : null"
+              [readonlyInput]="col.readonlyInput"
+              (ngModelChange)="col.isOnChange ? onTemplateValueChange(col, $event) : null"
+              yearRange="1900:2100"
+            ></p-calendar>
+          </div>
+        </div>
+
+        <div *ngIf="col.type == 'time'">
+          <label class="form-label" [for]="col.key + 'Filter'">
+            {{ l(col.label) }}
+            <span *ngIf="col.required" class="text-danger">*</span>
+          </label>
+
+          <div class="input-group">
+            <p-calendar
+              class="w-100"
+              [ngClass]="{ 'is-invalid': isFieldInvalid(col) }"
+              [(ngModel)]="filterValues[col.key]"
+              name="{{ col.key }}"
+              [ngModelOptions]="{ standalone: true }"
+              [timeOnly]="true"
+              [showTime]="true"
+              [showSeconds]="col.showSeconds ?? false"
+              [hourFormat]="col.hourFormat ?? '24'"
+              [disabled]="col.disabled"
+              appendTo="body"
+              showIcon="true"
+              [icon]="'fa fa-clock'"
+              [placeholder]="l(col.placeholder) ?? 'HH:MM'"
+              [required]="col.required"
+              (onSelect)="!col.isOnChange ? onSearch() : null"
+              [readonlyInput]="col.readonlyInput"
+              (ngModelChange)="col.isOnChange ? onTemplateValueChange(col, $event) : null"
+            ></p-calendar>
+          </div>
+        </div>
+
+        <div *ngIf="col.type === 'template'" class="mt-3">
+          <label class="form-label">
+            {{ l(col.label) }}
+            <span *ngIf="col.required" class="text-danger">*</span>
+          </label>
+
+          <ng-container
+            *ngTemplateOutlet="col.template; context: { filterValues: filterValues, col: col, onChange: onTemplateValueChange.bind(this) }"
+          >
+          </ng-container>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Advanced Filters -->
+    <ng-container *ngIf="hasAdvancedFilters && showAdvancedFilters">
+      <ng-container *ngFor="let col of advancedFilters">
+        <div
+          *ngIf="!col.hidden"
+          [ngClass]="(col.class || 'mb-5') + (col.type === 'dateRangeRow' && col.halfDateRange ? ' date-range-adjust' : '')"
+        >
+          <div *ngIf="col.type == 'text'">
+            <label class="form-label" [for]="col.key + 'Filter'" [ngClass]="{ 'is-invalid-label': isFieldInvalid(col) }">
+              {{ l(col.label) }}
+              <span *ngIf="col.required" class="text-danger">*</span>
+            </label>
+            <div class="position-relative">
+              <input
+                type="text"
+                class="form-control pe-7"
+                [name]="col.key"
+                [(ngModel)]="filterValues[col.key]"
+                [ngClass]="{ 'is-invalid': isFieldInvalid(col) }"
+                (keyup.enter)="onSearch(filterAndControlConfig.search, true)"
+                [placeholder]="l(col.placeholder) ?? lLower('InputCommon', col.label)"
+                [required]="col.required"
+              />
+              <i class="fa-solid fa-search position-absolute end-0 top-50 translate-middle-y me-3 text-muted"></i>
+            </div>
+          </div>
+          <div *ngIf="col.type == 'select'">
+            <label class="form-label" [for]="col.key + 'Filter'" [ngClass]="{ 'is-invalid-label': isFieldInvalid(col) }">
+              {{ l(col.label) }}
+              <span *ngIf="col.required" class="text-danger">*</span>
+            </label>
+
+            <!-- Lazy Load Dropdown -->
+            <ng-container *ngIf="col.dropdownConfig.lazyLoad">
+              <p-dropdown
+                [ngClass]="{ 'is-invalid': isFieldInvalid(col) }"
+                [ngModelOptions]="{ standalone: true }"
+                [options]="getDropdownOptions(col.key)"
+                [optionLabel]="col.dropdownConfig.optionLabel"
+                [optionValue]="col.dropdownConfig.optionValue"
+                [(ngModel)]="filterValues[col.key]"
+                [showClear]="!col.required"
+                appendTo="body"
+                [placeholder]="l(col.placeholder) ?? l('SelectAll') ?? lLower('SelectCommon', col.label)"
+                [filter]="col.dropdownConfig.allowSearch !== false"
+                [virtualScroll]="true"
+                [virtualScrollItemSize]="38"
+                [lazy]="true"
+                [disabled]="col.disabled"
+                [required]="col.required"
+                (onChange)="onFilterChange(col, filterValues[col.key])"
+                (onFilter)="onFilterInputChange(col.key, $event)"
+                (onShow)="onDropdownShow(col.key)"
+                (onHide)="onDropdownHide(col.key)"
+                (onClear)="onDropdownClear(col.key)"
+                (onLazyLoad)="onVirtualScrollLazyLoad(col.key, $event)"
+              >
+              </p-dropdown>
+            </ng-container>
+
+            <!-- Standard Dropdown (non-lazy) -->
+            <ng-container *ngIf="!col.dropdownConfig.lazyLoad && col.dropdownConfig.options | async as opts">
+              <p-dropdown
+                [ngClass]="{ 'is-invalid': isFieldInvalid(col) }"
+                [ngModelOptions]="{ standalone: true }"
+                [options]="opts"
+                [optionLabel]="col.dropdownConfig.optionLabel"
+                [optionValue]="col.dropdownConfig.optionValue"
+                [(ngModel)]="filterValues[col.key]"
+                appendTo="body"
+                [placeholder]="l(col.placeholder) ?? l('SelectAll') ?? lLower('SelectCommon', col.label)"
+                [filter]="col.dropdownConfig.allowSearch || opts.length > 20"
+                [filterBy]="col.dropdownConfig.filterBy || col.dropdownConfig.optionLabel"
+                [styleClass]="col.dropdownConfig.styleClass || ''"
+                [disabled]="col.disabled"
+                [required]="col.required"
+                (onChange)="onFilterChange(col, filterValues[col.key])"
+                [showClear]="!col.required"
+              >
+              </p-dropdown>
+            </ng-container>
+          </div>
+          <!-- Thêm các type khác nếu cần: multiSelect, date, dateRange, etc. -->
+        </div>
+      </ng-container>
+    </ng-container>
+
+    <!-- Keep the original action bar for non-row layout -->
+    <div [ngClass]="filterAndControlConfig?.class" class="filter-action-bar d-flex justify-content-center align-items-center px-3 py-2">
+      <div class="d-flex align-items-center">
+        <ng-container *ngFor="let col of filterAndControlConfig?.controls">
+          <button
+            *ngIf="col.type == 'reset'"
+            [tooltip]="l('Reset')"
+            class="btn btn-sm btn-icon btn-outline btn-custom btn-icon-muted btn-active-primary rounded-circle m-0"
+            (click)="onAction(col.action); $event.currentTarget?.blur()"
+          >
+            <i class="fas fa-redo"></i>
+          </button>
+          <button
+            *ngIf="(!col.hide?.(col) ||false) && col.type == 'export'"
+            (click)="onSearch(col.action, true)"
+            class="btn btn-sm btn-icon btn-outline btn-custom btn-icon-muted btn-active-primary rounded-circle"
+            [tooltip]="l('ExcelOperations')"
+            [disabled]="col.disabled || (col.disable?.() || false)"
+          >
+            <img class="icon-excel" src="../../../../assets/common/svg/excel-icon.svg" />
+          </button>
+          <button
+            *ngIf="col.type == 'search'"
+            class="btn btn-sm btn-primary"
+            type="submit"
+            (click)="onSearch(col.action, true); $event.currentTarget?.blur()"
+          >
+            <i class="fa-solid fa-search"></i> {{ l('Search') }}
+          </button>
+          <button
+            *ngIf="col.type == 'compare'"
+            class="btn btn-sm btn-primary"
+            type="submit"
+            (click)="onSearch(col.action, true); $event.currentTarget?.blur()"
+          >
+            <i class="fa-solid fa-search"></i> {{ l('Compare') }}
+          </button>
+
+          <button
+            *ngIf="col.type == 'start'"
+            class="btn btn-sm btn-primary"
+            type="button"
+            (click)="onSearch(col.action, true); $event.currentTarget?.blur()"
+          >
+            <i class="fa-solid fa-play"></i> {{ l('Start') }}
+          </button>
+
+          <button
+            *ngIf="col.type == 'runSimulator'"
+            class="btn btn-sm btn-primary"
+            type="button"
+            (click)="onSearch(col.action, true); $event.currentTarget?.blur()"
+          >
+            <i class="fa-solid fa-play"></i> {{ l('RevenueSimulationRunSimulator') }}
+          </button>
+
+          <!-- Custom button -->
+          <button
+            *ngIf="(!col.hide?.() || false) && col.type == 'custom'"
+            [tooltip]="col.option.tooltip ? col.option.tooltip : ''"
+            [class]="'btn btn-sm ' + (col.option.class || 'btn-outline btn-custom')"
+            [disabled]="col.option.disabled"
+            (click)="onSearch(col.action, true); $event.currentTarget?.blur()"
+          >
+            <img style="margin-right: 5px; padding-bottom: 2px" [class]="col.option.classImg" [src]="col.option.src" />
+            <i [class]="col.option.icon || 'fas fa-cogs'" [hidden]="col.option.hideIcon"></i>
+            <span *ngIf="col.option.label">{{ col.option.label }}</span>
+          </button>
+
+          <label
+            class="switch"
+            *ngIf="col.type === 'advance'"
+            [tooltip]="col.checked ? l('Hide', l('AdvanceFilter')) : l('Show', l('AdvanceFilter'))"
+          >
+            <input type="checkbox" [(ngModel)]="col.checked" (change)="onSearch(col.action); $event.currentTarget?.blur()" />
+            <span class="slider"></span>
+          </label>
+        </ng-container>
+
+        <!-- Advanced Filters Toggle Switch -->
+        <label
+          class="switch"
+          *ngIf="hasAdvancedFilters"
+          [tooltip]="
+            (showAdvancedFilters
+              ? filterAndControlConfig?.advancedFiltersLabel?.hide || 'HideAdvancedFilters'
+              : filterAndControlConfig?.advancedFiltersLabel?.show || 'ShowAdvancedFilters'
+            ) | localize
+          "
+        >
+          <input type="checkbox" [(ngModel)]="showAdvancedFilters" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,8 @@
+<div class="BoxErrorInfo d-flex w-100 justify-content-center align-items-center">
+  <div class="text-center">
+    <i class="iconWarningCamera mb-5" [ngClass]="_MILESTONE_STATUS_CONSTANT.getObjByValue(status)?.icon"></i>
+    <div class="fs-1" [ngClass]="_MILESTONE_STATUS_CONSTANT.getObjByValue(status)?.color">
+      {{ l(_MILESTONE_STATUS_CONSTANT.getLabelByValue(status)) }}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,13 @@
+#lifecycle-master-grid label {
+    font-size: 0.9rem;
+    margin-bottom: 0.25rem;
+}
+
+#lifecycle-master-grid span {
+    font-size: 1.05rem;
+}
+
+#lifecycle-near-expiry-banner {
+    font-size: 1.1rem;
+    font-weight: 500;
+}

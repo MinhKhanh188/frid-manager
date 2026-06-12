@@ -1,0 +1,52 @@
+@media (min-width: 992px) {
+    .kt_body .container-fluid {
+      padding: 0;
+    }
+  
+    [data-kt-aside-minimize='on'] .wrapper {
+      padding-left: 80px;
+    }
+  }
+/* on chrome - full screen */
+@supports (-webkit-appearance: none) and (not (overflow: -webkit-marquee)) {
+  :fullscreen .boxScrollDiagram {
+    height: calc(49vh);
+  }
+}
+
+
+@media only screen and (max-width: 1367px) {
+  .boxFlexCamera {
+    flex-direction: column !important;
+  }
+  .scroll-height {
+    height: calc(-140px + 100vh) !important;
+  }
+}
+/* Dành cho điện thoại di động (chân dung và phong cảnh) */
+@media only screen and (max-width: 480px) {
+    /* CSS cho điện thoại di động */
+}
+
+/* Dành cho điện thoại di động (phong cảnh) */
+@media only screen and (min-width: 481px) and (max-width: 767px) {
+    /* CSS cho điện thoại di động */
+}
+
+/* Dành cho máy tính bảng (chân dung) */
+@media only screen and (min-width: 768px) and (max-width: 1024px) {
+    /* CSS cho máy tính bảng */
+    .p-sidebar-left.p-sidebar-lg, .p-sidebar-left.p-sidebar-md, .p-sidebar-right.p-sidebar-lg, .p-sidebar-right.p-sidebar-md{
+      width: 60em !important;
+    }
+}
+
+/* Dành cho máy tính bảng (phong cảnh) và laptop nhỏ */
+@media only screen and (min-width: 1025px) and (max-width: 1200px) {
+    /* CSS cho máy tính bảng và laptop nhỏ */
+}
+
+/* Dành cho máy tính để bàn và laptop */
+@media only screen and (min-width: 1201px) {
+    /* CSS cho máy tính để bàn và laptop */
+}

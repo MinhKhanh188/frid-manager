@@ -1,0 +1,136 @@
+<div [@routerTransition]>
+  <sub-header [title]="'InventoryReport' | localize"></sub-header>
+
+  <div [class]="containerClass">
+    <div class="card card-custom shadow-sm mb-3">
+      <div class="card-body py-3">
+        <ul class="nav nav-tabs border-0">
+          <li class="nav-item">
+            <a class="nav-link cursor-pointer font-weight-bold" 
+               [class.active]="activeTab === 'balance'" 
+               (click)="activeTab = 'balance'">
+               {{ 'CurrentBalance' | localize }}
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link cursor-pointer font-weight-bold" 
+               [class.active]="activeTab === 'snapshot'" 
+               (click)="activeTab = 'snapshot'">
+               {{ 'SnapshotByDate' | localize }}
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div *ngIf="activeTab === 'balance'" class="row">
+      <div class="col-12">
+        <div class="card card-custom shadow-sm mb-4">
+          <div class="card-body">
+            <div class="row align-items-end g-3">
+              <div class="col-md-2">
+                <div class="form-group mb-0">
+                  <label class="form-label">{{ 'Tổ chức' | localize }}</label>
+                  <p-dropdown [options]="organizations" [(ngModel)]="balanceOrgCode" placeholder="{{ 'Tổ chức' | localize }}" [showClear]="true" styleClass="w-100"></p-dropdown>
+                </div>
+              </div>
+              <div class="col-md-2">
+                <div class="form-group mb-0">
+                  <label class="form-label">{{ 'Loại thẻ' | localize }}</label>
+                  <p-dropdown [options]="goodsList" [(ngModel)]="balanceGoodsCode" placeholder="{{ 'Loại thẻ' | localize }}" [showClear]="true" styleClass="w-100"></p-dropdown>
+                </div>
+              </div>
+              <div class="col-md-2">
+                <div class="form-group mb-0">
+                  <label class="form-label">{{ 'Trạng thái kho' | localize }}</label>
+                  <p-dropdown [options]="stockStatusOptions" [(ngModel)]="balanceStockStatus" placeholder="{{ 'Trạng thái kho' | localize }}" [showClear]="true" styleClass="w-100"></p-dropdown>
+                </div>
+              </div>
+              <div class="col-md-2">
+                <div class="form-group mb-0">
+                  <label class="form-label">{{ 'Từ ngày cập nhật' | localize }}</label>
+                  <input type="date" class="form-control" [(ngModel)]="balanceUpdatedAtFrom" />
+                </div>
+              </div>
+              <div class="col-md-2">
+                <div class="form-group mb-0">
+                  <label class="form-label">{{ 'Đến ngày cập nhật' | localize }}</label>
+                  <input type="date" class="form-control" [(ngModel)]="balanceUpdatedAtTo" />
+                </div>
+              </div>
+              <div class="col-md-2 text-end">
+                <div class="d-flex justify-content-end align-items-center">
+                  <button class="btn btn-sm btn-primary h45 flex-grow-1" type="button" (click)="search()">
+                    <i class="flaticon-search-1"></i> {{ 'Tìm kiếm' | localize }}
+                  </button>
+                  <button class="btn btn-icon btn-outline btn-custom btn-icon-muted btn-active-primary ms-3 h45 w-45px" type="button" [tooltip]="'Xuất Excel' | localize" (click)="exportBalanceReport()">
+                    <i class="fa-solid fa-file-excel fs-4 text-success"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card card-custom shadow-sm gutter-b">
+          <div class="card-body">
+            <div class="row align-items-center">
+              <div class="col-12">
+                <common-table #balanceTable [options]="balanceTableOptions"></common-table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="activeTab === 'snapshot'" class="row">
+      <div class="col-12">
+        <div class="card card-custom shadow-sm mb-4">
+          <div class="card-body">
+            <div class="row align-items-end g-3">
+              <div class="col-md-3">
+                <div class="form-group mb-0">
+                  <label class="form-label">{{ 'Thời điểm tra cứu' | localize }} <span class="text-danger">*</span></label>
+                  <input type="date" class="form-control" [(ngModel)]="snapshotDate" required />
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="form-group mb-0">
+                  <label class="form-label">{{ 'Tổ chức' | localize }}</label>
+                  <p-dropdown [options]="organizations" [(ngModel)]="snapshotOrgCode" placeholder="{{ 'Tổ chức' | localize }}" [showClear]="true" styleClass="w-100"></p-dropdown>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="form-group mb-0">
+                  <label class="form-label">{{ 'Loại thẻ' | localize }}</label>
+                  <p-dropdown [options]="goodsList" [(ngModel)]="snapshotGoodsCode" placeholder="{{ 'Loại thẻ' | localize }}" [showClear]="true" styleClass="w-100"></p-dropdown>
+                </div>
+              </div>
+              <div class="col-md-3 text-end">
+                <div class="d-flex justify-content-end align-items-center">
+                  <button class="btn btn-sm btn-primary h45 flex-grow-1" type="button" (click)="search()">
+                    <i class="flaticon-search-1"></i> {{ 'Tìm kiếm' | localize }}
+                  </button>
+                  <button class="btn btn-icon btn-outline btn-custom btn-icon-muted btn-active-primary ms-3 h45 w-45px" type="button" [tooltip]="'Xuất Excel' | localize" [disabled]="!snapshotDate" (click)="exportSnapshotReport()">
+                    <i class="fa-solid fa-file-excel fs-4 text-success"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-custom shadow-sm gutter-b">
+          <div class="card-body">
+            <div class="row align-items-center">
+              <div class="col-12">
+                <common-table #snapshotTable [options]="snapshotTableOptions"></common-table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
