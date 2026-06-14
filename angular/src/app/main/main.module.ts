@@ -49,6 +49,10 @@ import { NgxChartsModule } from '@swimlane/ngx-charts';
 import { BatchListComponent } from './old/batch-list/batch-list.component';
 import { BatchDetailComponent } from './old/batch-list/batch-detail.component';
 
+// Stock Import Components
+import { StockImportComponent } from './stock-import/stock-import.component';
+import { StockImportDetailComponent } from './stock-import/stock-import-detail.component';
+
 // Inventory Management Components
 import { InventoryDashboardComponent } from './old/inventory-dashboard/inventory-dashboard.component';
 import { CardLookupWarehouseComponent } from './old/card-lookup-warehouse/card-lookup-warehouse.component';
@@ -127,6 +131,8 @@ NgxBootstrapDatePickerConfigService.registerNgxBootstrapDatePickerLocales();
   declarations: [
     BatchListComponent,
     BatchDetailComponent,
+    StockImportComponent,
+    StockImportDetailComponent,
     InventoryDashboardComponent,
     CardLookupWarehouseComponent,
     DistributionOrderListComponent,

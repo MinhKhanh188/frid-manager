@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Abp.Application.Services;
@@ -10,7 +11,7 @@ namespace MEFOBASE.RfidOwner.Batches
     {
         Task<PagedResultDto<ProviderSerialBatchListDto>> GetPagedBatches(GetProviderSerialBatchesInput input);
         Task<List<ProviderSerialConfigDto>> GetProviderSerialRangesAsync(long providerOrgId);
-        Task<ImportBatchResultDto> ImportBatchFromExcelAsync(long providerOrgId, long goodsId, long serialRangeId, byte[] fileBytes, long createdByStaffId);
+        Task<ImportBatchResultDto> ImportBatchFromExcelAsync(long providerOrgId, long goodsId, long serialRangeId, DateTime expiryDate, byte[] fileBytes, long createdByStaffId);
         Task<BatchDetailDto> GetBatchDetailAsync(long batchId);
         Task<PagedResultDto<BatchCardListDto>> GetCardsByBatchAsync(GetCardsByBatchInput input);
     }

@@ -14,5 +14,6 @@ namespace MEFOBASE.RfidOwner.Batches.Dto
         public string ProviderName { get; set; }
         public string GoodsName { get; set; }
         public string CreatedByName { get; set; }
+        public DateTime? ExpiryDate { get; set; }
     }
 }

@@ -2,6 +2,8 @@ import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { BatchListComponent } from './old/batch-list/batch-list.component';
 import { BatchDetailComponent } from './old/batch-list/batch-detail.component';
+import { StockImportComponent } from './stock-import/stock-import.component';
+import { StockImportDetailComponent } from './stock-import/stock-import-detail.component';
 import { InventoryDashboardComponent } from './old/inventory-dashboard/inventory-dashboard.component';
 import { CardLookupWarehouseComponent } from './old/card-lookup-warehouse/card-lookup-warehouse.component';
 import { DistributionOrderListComponent } from './old/distribution-order-list/distribution-order-list.component';
@@ -32,6 +34,14 @@ import { DomainValueManagementComponent } from './old/domain-value-management/do
           {
             path: 'batch-detail',
             component: BatchDetailComponent,
+          },
+          {
+            path: 'stock-import',
+            component: StockImportComponent,
+          },
+          {
+            path: 'stock-import-detail',
+            component: StockImportDetailComponent,
           },
           {
             path: 'inventory-dashboard',

@@ -129,73 +129,81 @@ frid-manager/
 │           └── main/                               # Business feature module (RFID Management)
 │               ├── main.module.ts
 │               ├── main-routing.module.ts
-│               ├── dashboard/
-│               ├── configuration/
-│               ├── batch-list/                     # Phân hệ 1 — Batch list & batch details screen
-│               │   ├── batch-list.component.ts
-│               │   ├── batch-list.component.html
-│               │   ├── batch-list.component.css
-│               │   ├── batch-detail.component.ts
-│               │   ├── batch-detail.component.html
-│               │   └── batch-detail.component.css
-│               ├── inventory-dashboard/            # Phân hệ 2 — Inventory dashboard screen
-│               │   ├── inventory-dashboard.component.ts
-│               │   ├── inventory-dashboard.component.html
-│               │   └── inventory-dashboard.component.css
-│               ├── card-lookup-warehouse/          # Phân hệ 2 — Warehouse card lookup screen
-│               │   ├── card-lookup-warehouse.component.ts
-│               │   ├── card-lookup-warehouse.component.html
-│               │   └── card-lookup-warehouse.component.css
-│               ├── distribution-order-list/        # Phân hệ 3 — Distribution orders screen
-│               │   ├── distribution-order-list.component.ts
-│               │   ├── distribution-order-list.component.html
-│               │   └── distribution-order-list.component.css
-│               ├── distribution-order-detail/      # Phân hệ 3 — Distribution order details screen
-│               │   ├── distribution-order-detail.component.ts
-│               │   ├── distribution-order-detail.component.html
-│               │   └── distribution-order-detail.component.css
-│               ├── recall-order-list/              # Phân hệ 3 — Recall orders screen
-│               │   ├── recall-order-list.component.ts
-│               │   ├── recall-order-list.component.html
-│               │   └── recall-order-list.component.css
-│               ├── recall-order-detail/            # Phân hệ 3 — Recall order details screen
-│               │   ├── recall-order-detail.component.ts
-│               │   ├── recall-order-detail.component.html
-│               │   └── recall-order-detail.component.css
-│               ├── card-lookup-agency/             # Phân hệ 3 — Agency card lookup screen
-│               │   ├── card-lookup-agency.component.ts
-│               │   ├── card-lookup-agency.component.html
-│               │   └── card-lookup-agency.component.css
-│               ├── lifecycle-monitor/              # Phân hệ 4 — Card lifecycle monitor screen
-│               │   ├── lifecycle-monitor.component.ts
-│               │   ├── lifecycle-monitor.component.html
-│               │   └── lifecycle-monitor.component.css
-│               ├── lifecycle-statistics/           # Phân hệ 4 — Card lifecycle statistics screen
-│               │   ├── lifecycle-statistics.component.ts
-│               │   ├── lifecycle-statistics.component.html
-│               │   └── lifecycle-statistics.component.css
-│               ├── inventory-report/               # Phân hệ 5 — Inventory reports screen
-│               │   ├── inventory-report.component.ts
-│               │   ├── inventory-report.component.html
-│               │   └── inventory-report.component.css
-│               ├── distribution-report/            # Phân hệ 5 — Distribution reports screen
-│               │   ├── distribution-report.component.ts
-│               │   ├── distribution-report.component.html
-│               │   └── distribution-report.component.css
-│               ├── organization-management/        # Phân hệ 6 — Organization master data screen
-│               │   ├── organization-management.component.ts
-│               │   ├── organization-management.component.html
-│               │   └── organization-management.component.css
-│               ├── domain-value-management/        # Phân hệ 6 — Domain lookup value master data screen
-│               │   ├── domain-value-management.component.ts
-│               │   ├── domain-value-management.component.html
-│               │   ├── domain-value-management.component.css
-│               │   ├── create-or-edit-domain-value-modal.component.ts
-│               │   └── create-or-edit-domain-value-modal.component.html
-│               └── staff-management/               # Phân hệ 6 — Staff master data screen
-│                   ├── staff-management.component.ts
-│                   ├── staff-management.component.html
-│                   └── staff-management.component.css
+│               ├── stock-import/                   # Phân hệ 1 — Import batch (nhập kho) screen
+│               │   ├── stock-import.component.ts
+│               │   ├── stock-import.component.html
+│               │   ├── stock-import.component.css
+│               │   ├── stock-import-detail.component.ts
+│               │   ├── stock-import-detail.component.html
+│               │   └── stock-import-detail.component.css
+│               └── old/                            # Subfolders relocated/nested under old/
+│                   ├── dashboard/
+│                   ├── configuration/
+│                   ├── batch-list/                     # Phân hệ 1 — Batch list & batch details screen
+│                   │   ├── batch-list.component.ts
+│                   │   ├── batch-list.component.html
+│                   │   ├── batch-list.component.css
+│                   │   ├── batch-detail.component.ts
+│                   │   ├── batch-detail.component.html
+│                   │   └── batch-detail.component.css
+│                   ├── inventory-dashboard/            # Phân hệ 2 — Inventory dashboard screen
+│                   │   ├── inventory-dashboard.component.ts
+│                   │   ├── inventory-dashboard.component.html
+│                   │   └── inventory-dashboard.component.css
+│                   ├── card-lookup-warehouse/          # Phân hệ 2 — Warehouse card lookup screen
+│                   │   ├── card-lookup-warehouse.component.ts
+│                   │   ├── card-lookup-warehouse.component.html
+│                   │   └── card-lookup-warehouse.component.css
+│                   ├── distribution-order-list/        # Phân hệ 3 — Distribution orders screen
+│                   │   ├── distribution-order-list.component.ts
+│                   │   ├── distribution-order-list.component.html
+│                   │   └── distribution-order-list.component.css
+│                   ├── distribution-order-detail/      # Phân hệ 3 — Distribution order details screen
+│                   │   ├── distribution-order-detail.component.ts
+│                   │   ├── distribution-order-detail.component.html
+│                   │   └── distribution-order-detail.component.css
+│                   ├── recall-order-list/              # Phân hệ 3 — Recall orders screen
+│                   │   ├── recall-order-list.component.ts
+│                   │   ├── recall-order-list.component.html
+│                   │   └── recall-order-list.component.css
+│                   ├── recall-order-detail/            # Phân hệ 3 — Recall order details screen
+│                   │   ├── recall-order-detail.component.ts
+│                   │   ├── recall-order-detail.component.html
+│                   │   └── recall-order-detail.component.css
+│                   ├── card-lookup-agency/             # Phân hệ 3 — Agency card lookup screen
+│                   │   ├── card-lookup-agency.component.ts
+│                   │   ├── card-lookup-agency.component.html
+│                   │   └── card-lookup-agency.component.css
+│                   ├── lifecycle-monitor/              # Phân hệ 4 — Card lifecycle monitor screen
+│                   │   ├── lifecycle-monitor.component.ts
+│                   │   ├── lifecycle-monitor.component.html
+│                   │   └── lifecycle-monitor.component.css
+│                   ├── lifecycle-statistics/           # Phân hệ 4 — Card lifecycle statistics screen
+│                   │   ├── lifecycle-statistics.component.ts
+│                   │   ├── lifecycle-statistics.component.html
+│                   │   └── lifecycle-statistics.component.css
+│                   ├── inventory-report/               # Phân hệ 5 — Inventory reports screen
+│                   │   ├── inventory-report.component.ts
+│                   │   ├── inventory-report.component.html
+│                   │   └── inventory-report.component.css
+│                   ├── distribution-report/            # Phân hệ 5 — Distribution reports screen
+│                   │   ├── distribution-report.component.ts
+│                   │   ├── distribution-report.component.html
+│                   │   └── distribution-report.component.css
+│                   ├── organization-management/        # Phân hệ 6 — Organization master data screen
+│                   │   ├── organization-management.component.ts
+│                   │   ├── organization-management.component.html
+│                   │   └── organization-management.component.css
+│                   ├── domain-value-management/        # Phân hệ 6 — Domain lookup value master data screen
+│                   │   ├── domain-value-management.component.ts
+│                   │   ├── domain-value-management.component.html
+│                   │   ├── domain-value-management.component.css
+│                   │   ├── create-or-edit-domain-value-modal.component.ts
+│                   │   └── create-or-edit-domain-value-modal.component.html
+│                   └── staff-management/               # Phân hệ 6 — Staff master data screen
+│                       ├── staff-management.component.ts
+│                       ├── staff-management.component.html
+│                       └── staff-management.component.css
 │
 └── aspnet-core/                                    # ASP.NET Core Backend (ABP AspNetZero)
     ├── MEFOBASE.Web.sln

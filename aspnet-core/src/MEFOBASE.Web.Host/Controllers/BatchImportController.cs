@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Threading.Tasks;
 using Abp.AspNetCore.Mvc.Controllers;
@@ -28,6 +29,7 @@ namespace MEFOBASE.Web.Host.Controllers
             [FromForm] long providerOrgId,
             [FromForm] long goodsId,
             [FromForm] long serialRangeId,
+            [FromForm] DateTime expiryDate,
             [FromForm] long createdByStaffId,
             IFormFile file)
         {
@@ -42,7 +44,7 @@ namespace MEFOBASE.Web.Host.Controllers
             }
 
             var result = await _batchService.ImportBatchFromExcelAsync(
-                providerOrgId, goodsId, serialRangeId, fileBytes, createdByStaffId);
+                providerOrgId, goodsId, serialRangeId, expiryDate, fileBytes, createdByStaffId);
 
             if (!result.Success)
             {

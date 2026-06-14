@@ -1,22 +1,22 @@
 # RFID Card Management System — Screen Planning
 ## All Features
-1. Quản lý nhập kho thẻ RFID theo lô  (có)
-2. Quản lý xuất kho thẻ RFID (có)
-3. Quản lý tồn kho thẻ RFID  (có)
-4. Quản lý phân phối thẻ RFID cho đại lý (có)
-5. Quản lý thu hồi thẻ RFID  (có)
-6. Quản lý lô sản xuất thẻ RFID  (có)
-7. Tra cứu thẻ RFID trong kho   (có)
-8. Tra cứu thẻ RFID tại đại lý (có)
-9. Giám sát trạng thái vòng đời thẻ    (có)
-10. Báo cáo tồn kho thẻ RFID   (có)
-11. Báo cáo phân phối thẻ RFID  (có)
-12. Thống kê vòng đời thẻ RFID  (có)
-13. Quản lý đại lý phân phối thẻ RFID  (có)
-14. Cảnh báo thẻ RFID sắp hết hạn  (có)
-15. Cảnh báo kho thẻ RFID sắp hết  (có)
-16. Quản lý thông tin nhân viên cấp phát thẻ   (chưa đủ thông tin nghiệp vụ để làm) 
-17. Kết xuất báo cáo vòng đời thẻ RFID  (có)
+1. Quản lý nhập kho thẻ RFID theo lô 
+2. Quản lý xuất kho thẻ RFID 
+3. Quản lý tồn kho thẻ RFID  
+4. Quản lý phân phối thẻ RFID cho đại lý 
+5. Quản lý thu hồi thẻ RFID  
+6. Quản lý lô sản xuất thẻ RFID  
+7. Tra cứu thẻ RFID trong kho   
+8. Tra cứu thẻ RFID tại đại lý 
+9. Giám sát trạng thái vòng đời thẻ   
+10. Báo cáo tồn kho thẻ RFID   
+11. Báo cáo phân phối thẻ RFID  
+12. Thống kê vòng đời thẻ RFID 
+13. Quản lý đại lý phân phối thẻ RFID  
+14. Cảnh báo thẻ RFID sắp hết hạn  
+15. Cảnh báo kho thẻ RFID sắp hết  
+16. Quản lý thông tin nhân viên cấp phát thẻ   
+17. Kết xuất báo cáo vòng đời thẻ RFID  
 ---
 ## Screen Planning
 ### Phân hệ 1 — Batch Management (`Quản lý lô`)

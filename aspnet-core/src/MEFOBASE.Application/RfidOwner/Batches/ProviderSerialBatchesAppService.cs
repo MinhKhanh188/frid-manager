@@ -115,7 +115,7 @@ namespace MEFOBASE.RfidOwner.Batches
             }).ToList();
         }
 
-        public async Task<ImportBatchResultDto> ImportBatchFromExcelAsync(long providerOrgId, long goodsId, long serialRangeId, byte[] fileBytes, long createdByStaffId)
+        public async Task<ImportBatchResultDto> ImportBatchFromExcelAsync(long providerOrgId, long goodsId, long serialRangeId, DateTime expiryDate, byte[] fileBytes, long createdByStaffId)
         {
             var rows = new BatchImportExcelReader().GetRowsFromExcel(fileBytes);
             if (rows == null || rows.Count == 0)
@@ -301,9 +301,9 @@ namespace MEFOBASE.RfidOwner.Batches
 
             var cardInsertSql = @"
                 INSERT INTO rfid_owner.rfid_card (
-                    serial, serial_search, etag_number, itc, pid, batch_id, goods_id, provider_org_id, goods_status, stock_status, created_at, updated_at
+                    serial, serial_search, etag_number, itc, pid, batch_id, goods_id, provider_org_id, goods_status, stock_status, created_at, updated_at, instock_at, expiry_date
                 ) VALUES (
-                    @Serial, @SerialSearch, @EtagNumber, NULL, NULL, @BatchId, @GoodsId, @ProviderOrgId, 1, 1, NOW(), NOW()
+                    @Serial, @SerialSearch, @EtagNumber, NULL, NULL, @BatchId, @GoodsId, @ProviderOrgId, 1, 1, NOW(), NOW(), NOW(), @ExpiryDate
                 ) RETURNING card_id;";
 
             var bindingInsertSql = @"
@@ -323,7 +323,8 @@ namespace MEFOBASE.RfidOwner.Batches
                     EtagNumber = row.EtagNumber,
                     BatchId = batchId,
                     GoodsId = goodsId,
-                    ProviderOrgId = providerOrgId
+                    ProviderOrgId = providerOrgId,
+                    ExpiryDate = expiryDate.Date
                 };
 
                 var cardId = await connection.ExecuteScalarAsync<long>(cardInsertSql, cardParams, transaction);
@@ -477,7 +478,16 @@ namespace MEFOBASE.RfidOwner.Batches
                             CreatedByName = stf != null ? stf.StaffName : string.Empty
                         };
 
-            return await query.FirstOrDefaultAsync();
+            var result = await query.FirstOrDefaultAsync();
+            if (result != null)
+            {
+                var expiryDateResult = await _batchRepository.ExecuteQueryAsync<DateTime?>(
+                    "SELECT MAX(expiry_date) FROM rfid_owner.rfid_card WHERE batch_id = @BatchId",
+                    new { BatchId = batchId }
+                );
+                result.ExpiryDate = expiryDateResult.FirstOrDefault();
+            }
+            return result;
         }
 
         public async Task<PagedResultDto<BatchCardListDto>> GetCardsByBatchAsync(GetCardsByBatchInput input)

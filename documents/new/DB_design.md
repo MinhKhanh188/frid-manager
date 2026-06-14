@@ -37,7 +37,7 @@ CREATE TABLE organization (
     org_id        bigserial PRIMARY KEY,
     org_code      varchar(50)  NOT NULL UNIQUE,
     org_name      varchar(200) NOT NULL,
-    org_type      smallint NOT NULL,        -- 1:provider 2:agency 3:both
+    org_type      smallint NOT NULL,        -- 1:provider 2:agency 3:manager center 
     parent_org_id bigint,                    -- self-ref, null for root
     code_path     varchar(500),
     contract_no   varchar(100),
@@ -120,9 +120,7 @@ CREATE TABLE provider_serial (
     goods_id       bigint NOT NULL,           -- soft ref → goods
     serial_from    varchar(100) NOT NULL,
     serial_to      varchar(100) NOT NULL,
-    total_quantity int NOT NULL,
-    imported_at    timestamptz,               -- when import was confirmed; basis for expiry_date
-    status         smallint DEFAULT 0 NOT NULL, -- 0:draft 1:confirmed 2:imported 3:cancelled
+    status         smallint DEFAULT 0 NOT NULL, -- 0: deactive; 1 active
     note           varchar(1000),
     created_by     bigint,                    -- soft ref → staff
     cancelled_by   bigint,
@@ -147,7 +145,8 @@ CREATE TABLE rfid_card (
     etag_number      varchar(100),             -- captured at import, immutable afterward
     itc              varchar(100),
     pid              varchar(100),
-    provider_serial_id bigint,                 -- soft ref → provider_serial
+    provider_serial_id bigint,                 -- soft ref → provider_serial (range)
+    import_batch_id  bigint,                   -- soft ref → stock_import_batch (specific import event)
     goods_id         bigint NOT NULL,          -- soft ref → goods
     provider_org_id  bigint NOT NULL,          -- soft ref → organization (origin)
     goods_status     smallint DEFAULT 1 NOT NULL,  -- 1:normal 2:defective
@@ -155,7 +154,7 @@ CREATE TABLE rfid_card (
     current_org_id   bigint,                   -- soft ref → organization, null = central warehouse
     instock_at       timestamptz,
     outstock_at      timestamptz,
-    expiry_date      date,                     -- provider_serial.imported_at + goods.expiry_months
+    expiry_date      date,                     -- copied from stock_import_batch.expiry_date at import time, immutable
     created_at       timestamptz DEFAULT now() NOT NULL,
     updated_at       timestamptz DEFAULT now() NOT NULL,
     CONSTRAINT pk_rfid_card PRIMARY KEY (card_id, created_at),
@@ -172,17 +171,18 @@ CREATE TABLE rfid_card_2026 PARTITION OF rfid_card
 CREATE TABLE rfid_card_2027 PARTITION OF rfid_card
     FOR VALUES FROM ('2027-01-01') TO ('2028-01-01');
 
-CREATE INDEX idx_card_serial         ON rfid_card (serial);
-CREATE INDEX idx_card_serial_search  ON rfid_card (serial_search);
-CREATE INDEX idx_card_etag           ON rfid_card (etag_number);
+CREATE INDEX idx_card_serial          ON rfid_card (serial);
+CREATE INDEX idx_card_serial_search   ON rfid_card (serial_search);
+CREATE INDEX idx_card_etag            ON rfid_card (etag_number);
 CREATE INDEX idx_card_provider_serial ON rfid_card (provider_serial_id);
-CREATE INDEX idx_card_goods          ON rfid_card (goods_id);
-CREATE INDEX idx_card_provider       ON rfid_card (provider_org_id);
-CREATE INDEX idx_card_current_org    ON rfid_card (current_org_id);
-CREATE INDEX idx_card_stock_status   ON rfid_card (stock_status);
-CREATE INDEX idx_card_stock_org      ON rfid_card (stock_status, current_org_id);
+CREATE INDEX idx_card_import_batch    ON rfid_card (import_batch_id);
+CREATE INDEX idx_card_goods           ON rfid_card (goods_id);
+CREATE INDEX idx_card_provider        ON rfid_card (provider_org_id);
+CREATE INDEX idx_card_current_org     ON rfid_card (current_org_id);
+CREATE INDEX idx_card_stock_status    ON rfid_card (stock_status);
+CREATE INDEX idx_card_stock_org       ON rfid_card (stock_status, current_org_id);
 CREATE INDEX idx_card_stock_org_goods ON rfid_card (stock_status, current_org_id, goods_id);
-CREATE INDEX idx_card_expiry         ON rfid_card (expiry_date);
+CREATE INDEX idx_card_expiry          ON rfid_card (expiry_date);
 
 -- NOTE: a global UNIQUE on `serial` alone is not possible across partitions
 -- without including the partition key. uk_rfid_card_serial above includes
@@ -191,6 +191,35 @@ CREATE INDEX idx_card_expiry         ON rfid_card (expiry_date);
 -- all partitions before insert), since cards are only ever inserted once
 -- at import time and serial never changes afterward.
 
+
+-- ============================================================
+-- 12. stock_import_batch — tracks each excel-upload import event
+--     against a provider_serial range. One provider_serial range
+--     may have many import batches over time (partial shipments).
+-- ============================================================
+CREATE TABLE stock_import_batch (
+    import_batch_id   bigserial PRIMARY KEY,
+    import_batch_code varchar(100) NOT NULL UNIQUE,
+    transaction_id    bigint NOT NULL,            -- soft ref → stock_transaction (1:1, transaction_type=1)
+    provider_serial_id bigint NOT NULL,           -- soft ref → provider_serial (range this batch draws from)
+    goods_id          bigint NOT NULL,            -- soft ref → goods (denorm from provider_serial, for listing/filter)
+    provider_org_id   bigint NOT NULL,            -- soft ref → organization (denorm from provider_serial)
+    quantity          int DEFAULT 0 NOT NULL,
+    expiry_date       date NOT NULL,              -- from excel/form, applied to every card in this batch
+    imported_at       timestamptz DEFAULT now() NOT NULL,
+    status            smallint DEFAULT 1 NOT NULL, -- 1:active 2:cancelled (mirrors stock_transaction.status)
+    created_by        bigint,                     -- soft ref → staff
+    note              varchar(1000),
+    created_at        timestamptz DEFAULT now() NOT NULL,
+    updated_at        timestamptz DEFAULT now() NOT NULL
+);
+CREATE INDEX idx_simport_provider_serial ON stock_import_batch (provider_serial_id);
+CREATE INDEX idx_simport_transaction     ON stock_import_batch (transaction_id);
+CREATE INDEX idx_simport_goods           ON stock_import_batch (goods_id);
+CREATE INDEX idx_simport_provider        ON stock_import_batch (provider_org_id);
+CREATE INDEX idx_simport_created_at      ON stock_import_batch (created_at DESC);
+CREATE INDEX idx_simport_expiry          ON stock_import_batch (expiry_date);
+CREATE INDEX idx_simport_status          ON stock_import_batch (status);
 
 -- ============================================================
 -- 8. card_history — audit trail of status/location changes (partitioned by changed_at, yearly)
@@ -305,6 +334,7 @@ CREATE INDEX idx_balance_org     ON stock_balance (org_id);
 CREATE INDEX idx_balance_goods   ON stock_balance (goods_id);
 CREATE INDEX idx_balance_status  ON stock_balance (stock_status);
 CREATE INDEX idx_balance_dashboard ON stock_balance (org_id, goods_id, stock_status);
+
 
 
 -- ============================================================
@@ -586,3 +616,37 @@ $$;
 --   p_expected_old_status := 3,
 --   p_strict := true
 -- );
+
+
+
+======================
+
+erDiagram
+  ORGANIZATION ||--o{ ORGANIZATION : "parent of"
+  ORGANIZATION ||--o{ STAFF : employs
+  ORGANIZATION ||--o{ PROVIDER_SERIAL : provides
+  ORGANIZATION ||--o{ RFID_CARD : originates
+  ORGANIZATION ||--o{ RFID_CARD : "currently holds"
+  ORGANIZATION ||--o{ STOCK_TRANSACTION : "from/to"
+  ORGANIZATION ||--o{ STOCK_BALANCE : has
+
+  STAFF ||--o{ PROVIDER_SERIAL : creates
+  STAFF ||--o{ STOCK_TRANSACTION : "creates/completes"
+  STAFF ||--o{ CARD_HISTORY : "changes (actor)"
+
+  GOODS_GROUP ||--o{ GOODS : groups
+
+  GOODS ||--o{ PROVIDER_SERIAL : "is type of"
+  GOODS ||--o{ RFID_CARD : "is type of"
+  GOODS ||--o{ STOCK_BALANCE : aggregates
+
+  PROVIDER_SERIAL ||--o{ RFID_CARD : produces
+
+  RFID_CARD ||--o{ CARD_HISTORY : "has history"
+  RFID_CARD ||--o{ STOCK_MOVEMENT_ITEM : "moved in"
+
+  STOCK_TRANSACTION ||--o{ STOCK_MOVEMENT_ITEM : contains
+  STOCK_TRANSACTION ||--o{ CARD_HISTORY : references
+
+  DOMAIN_VALUE ||--o{ RFID_CARD : "defines status of"
+  DOMAIN_VALUE ||--o{ STOCK_TRANSACTION : "defines type of"
