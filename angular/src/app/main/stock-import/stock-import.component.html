@@ -1,0 +1,452 @@
+<div [@routerTransition]>
+    <sub-header [title]="'StockImport' | localize"></sub-header>
+
+    <div [class]="containerClass">
+        <div class="row">
+
+            <!-- ── Filter sidebar ── -->
+            <div class="col-lg-3 col-md-4 col-sm-12">
+                <div class="card card-border border bg-light">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-5 mt-0">
+                                <label class="form-label" for="filter-from-date">
+                                    {{ 'FromDate' | localize }}
+                                </label>
+                                <div class="input-group">
+                                    <p-calendar
+                                        inputId="filter-from-date"
+                                        [(ngModel)]="fromDateModel"
+                                        [ngModelOptions]="{ standalone: true }"
+                                        dateFormat="dd/mm/yy"
+                                        [placeholder]="l('FromDate')"
+                                        (ngModelChange)="onFromDateChange($event)"
+                                        [readonlyInput]="true"
+                                    ></p-calendar>
+                                    <span class="input-group-text ps-3">
+                                        <i class="fa fa-calendar fs-5"></i>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 mb-5">
+                                <label class="form-label" for="filter-to-date">
+                                    {{ 'ToDate' | localize }}
+                                </label>
+                                <div class="input-group">
+                                    <p-calendar
+                                        inputId="filter-to-date"
+                                        [(ngModel)]="toDateModel"
+                                        [ngModelOptions]="{ standalone: true }"
+                                        dateFormat="dd/mm/yy"
+                                        [placeholder]="l('ToDate')"
+                                        (ngModelChange)="onToDateChange($event)"
+                                        [readonlyInput]="true"
+                                    ></p-calendar>
+                                    <span class="input-group-text ps-3">
+                                        <i class="fa fa-calendar fs-5"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-5">
+                            <label class="form-label" for="filter-provider">{{ 'Provider' | localize }}</label>
+                            <p-dropdown
+                                inputId="filter-provider"
+                                [options]="providerOptions"
+                                [(ngModel)]="filter.providerOrg"
+                                optionLabel="name"
+                                optionValue="id"
+                                [showClear]="true"
+                                [placeholder]="'All' | localize"
+                                [filter]="true"
+                                (onChange)="search()"
+                                styleClass="w-100"
+                            />
+                        </div>
+
+                        <div class="mb-5">
+                            <label class="form-label" for="filter-goods">{{ 'CardType' | localize }}</label>
+                            <p-dropdown
+                                inputId="filter-goods"
+                                [options]="goodsOptions"
+                                [(ngModel)]="filter.goodsId"
+                                optionLabel="name"
+                                optionValue="id"
+                                [showClear]="true"
+                                [placeholder]="'All' | localize"
+                                [filter]="true"
+                                (onChange)="search()"
+                                styleClass="w-100"
+                            />
+                        </div>
+
+                        <div class="mb-5">
+                            <label class="form-label" for="filter-batch-code">{{ 'BatchCode' | localize }}</label>
+                            <input
+                                id="filter-batch-code"
+                                type="text"
+                                class="form-control"
+                                [placeholder]="l('SearchByBatchCode') + '...'"
+                                [(ngModel)]="filter.batchCode"
+                                (keyup.enter)="search()"
+                            />
+                        </div>
+
+                        <div class="w-100 text-center mt-4">
+                            <div class="d-inline-flex justify-content-center align-items-center gap-3">
+                                <button
+                                    [tooltip]="l('Reset')"
+                                    type="button"
+                                    class="btn btn-sm btn-icon btn-outline btn-custom btn-icon-muted btn-active-primary rounded-circle m-0"
+                                    (click)="clearFilters()"
+                                >
+                                    <i class="fas fa-redo"></i>
+                                </button>
+                                
+                                <button
+                                    class="btn btn-sm btn-primary h45 px-4"
+                                    type="button"
+                                    (click)="search()"
+                                >
+                                    <i class="flaticon-search-1 me-1"></i> {{ l('Search') }}
+                                </button>
+                                
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-warning h45 px-3"
+                                    (click)="openImportModal()"
+                                    [tooltip]="l('ImportFromExcel')"
+                                >
+                                    <i class="fa-solid fa-file-import"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Data grid ── -->
+            <div class="col-lg-9 col-md-8 col-sm-12">
+                <div class="card card-custom gutter-b">
+                    <div class="card-body">
+                        <common-table #batchTable [options]="tableOptions"></common-table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ── Batch Import Modal ── -->
+    <div id="batch-import-modal-backdrop"
+         class="modal fade show d-block"
+         tabindex="-1"
+         *ngIf="showImportModal"
+         style="background:rgba(0,0,0,0.45)">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fa-solid fa-file-import me-2"></i>{{ 'ImportBatchFromExcel' | localize }}
+                    </h5>
+                    <button type="button" class="btn-close" (click)="closeImportModal()"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <!-- ── STEP 1 ── -->
+                    <ng-container *ngIf="importStep === 1">
+
+                        <div class="d-flex align-items-center gap-2 mb-4">
+                            <span class="badge badge-circle badge-primary" style="width:28px;height:28px;line-height:28px;font-size:13px">1</span>
+                            <span class="fw-semibold text-primary">Cấu hình import</span>
+                            <span class="text-muted mx-1">›</span>
+                            <span class="badge badge-circle badge-light" style="width:28px;height:28px;line-height:28px;font-size:13px;color:#999">2</span>
+                            <span class="text-muted">Xem trước & xác nhận</span>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">
+                                    {{ 'Provider' | localize }} <span class="text-danger">*</span>
+                                </label>
+                                <select id="import-provider-select" class="form-select"
+                                        [(ngModel)]="importProviderId"
+                                        (change)="onImportProviderChange()">
+                                    <option [ngValue]="undefined">-- {{ 'SelectProvider' | localize }} --</option>
+                                    <option *ngFor="let org of providerOptions" [ngValue]="org.id">{{ org.name }}</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">
+                                    {{ 'CardType' | localize }} <span class="text-danger">*</span>
+                                </label>
+                                <select id="import-goods-select" class="form-select" [(ngModel)]="importGoodsId">
+                                    <option [ngValue]="undefined">-- {{ 'SelectCardType' | localize }} --</option>
+                                    <option *ngFor="let g of goodsOptions" [ngValue]="g.id">{{ g.name }}</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-4" *ngIf="importProviderId">
+                            <label class="form-label fw-semibold">
+                                Dải số serial <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" [(ngModel)]="importSelectedRangeId">
+                                <option [ngValue]="undefined">-- Chọn dải serial --</option>
+                                <option *ngFor="let r of importSerialRanges" [ngValue]="r.id">
+                                    {{ r.serialFrom }} → {{ r.serialTo }}
+                                    <ng-container *ngIf="r.note"> ({{ r.note }})</ng-container>
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Ngày hết hạn <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <p-calendar
+                                    class="w-100"
+                                    [(ngModel)]="importExpiryDate"
+                                    [ngModelOptions]="{ standalone: true }"
+                                    dateFormat="dd/mm/yy"
+                                    placeholder="Chọn ngày hết hạn"
+                                    [showIcon]="true"
+                                    [readonlyInput]="true"
+                                ></p-calendar>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">File Excel <span class="text-danger">*</span></label>
+                            <div class="d-flex align-items-center gap-3">
+                                <input type="file" accept=".xlsx,.xls" class="form-control" (change)="onImportFileSelect($event)" />
+                                <button type="button" class="btn btn-sm btn-outline-secondary text-nowrap"
+                                        (click)="downloadTemplate()"
+                                        [disabled]="!importSelectedRangeId">
+                                    <i class="fa-solid fa-download me-1"></i>Tải template
+                                </button>
+                            </div>
+                        </div>
+
+                    </ng-container>
+
+                    <!-- ── STEP 2 ── -->
+                    <ng-container *ngIf="importStep === 2 && importPreview">
+
+                        <div class="d-flex align-items-center gap-2 mb-4">
+                            <span class="badge badge-circle badge-light" style="width:28px;height:28px;line-height:28px;font-size:13px;color:#999">1</span>
+                            <span class="text-muted">Cấu hình import</span>
+                            <span class="text-muted mx-1">›</span>
+                            <span class="badge badge-circle badge-primary" style="width:28px;height:28px;line-height:28px;font-size:13px">2</span>
+                            <span class="fw-semibold text-primary">Xem trước & xác nhận</span>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <div class="border rounded p-3 text-center">
+                                    <div class="fs-2 fw-bold text-primary">{{ importPreview.totalRows }}</div>
+                                    <div class="text-muted fs-7">Tổng số thẻ</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="border rounded p-3 text-center">
+                                    <div class="fs-6 fw-bold text-dark"><code>{{ importPreview.serialMin }}</code></div>
+                                    <div class="text-muted fs-7 mb-1">Serial nhỏ nhất</div>
+                                    <div class="fs-6 fw-bold text-dark"><code>{{ importPreview.serialMax }}</code></div>
+                                    <div class="text-muted fs-7">Serial lớn nhất</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="border rounded p-3 text-center"
+                                     [class.border-danger]="importPreview.hasQuickErrors"
+                                     [class.border-success]="!importPreview.hasQuickErrors">
+                                    <div class="fs-2 fw-bold"
+                                         [class.text-danger]="importPreview.hasQuickErrors"
+                                         [class.text-success]="!importPreview.hasQuickErrors">
+                                        {{ importPreview.hasQuickErrors ? importPreview.quickErrorCount : '✓' }}
+                                    </div>
+                                    <div class="text-muted fs-7">
+                                        {{ importPreview.hasQuickErrors ? 'Hàng có lỗi sơ bộ' : 'Không phát hiện lỗi sơ bộ' }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div *ngIf="importPreview.hasQuickErrors" class="alert alert-warning py-2 mb-3">
+                            <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                            Phát hiện <strong>{{ importPreview.quickErrorCount }}</strong> hàng có lỗi sơ bộ (serial trống, không phải số, hoặc ngoài dải). Hệ thống vẫn sẽ kiểm tra toàn bộ khi import — bạn vẫn có thể tiếp tục.
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label fw-semibold">
+                                Xem trước
+                                <span class="text-muted fw-normal fs-7">
+                                    ({{ importPreview.sampleRows.length }} / {{ importPreview.totalRows }} hàng đầu)
+                                </span>
+                            </label>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th style="width:40px">#</th>
+                                            <th>Serial</th>
+                                            <th>EtagNumber</th>
+                                            <th>Kiểm tra sơ bộ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr *ngFor="let row of importPreview.sampleRows; let i = index"
+                                            [class.table-danger]="row.hasError">
+                                            <td class="text-muted">{{ i + 1 }}</td>
+                                            <td><code>{{ row.serial || '—' }}</code></td>
+                                            <td><code>{{ row.etagNumber || '—' }}</code></td>
+                                            <td>
+                                                <span *ngIf="!row.hasError" class="text-success"><i class="fa-solid fa-check"></i></span>
+                                                <span *ngIf="row.hasError" class="text-danger small"><i class="fa-solid fa-xmark me-1"></i>{{ row.errorHint }}</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <small *ngIf="importPreview.totalRows > 5" class="text-muted">
+                                ... và {{ importPreview.totalRows - 5 }} hàng khác
+                            </small>
+                        </div>
+
+                    </ng-container>
+
+                </div>
+
+                <div class="modal-footer">
+                    <ng-container *ngIf="importStep === 1">
+                        <button type="button" class="btn btn-secondary" (click)="closeImportModal()">
+                            {{ 'Cancel' | localize }}
+                        </button>
+                        <button type="button" class="btn btn-primary"
+                                (click)="goToPreview()"
+                                [disabled]="!importProviderId || !importSelectedRangeId || !importGoodsId || !importSelectedFile || !importExpiryDate">
+                            <i class="fa-solid fa-arrow-right me-1"></i>Xem trước
+                        </button>
+                    </ng-container>
+                    <ng-container *ngIf="importStep === 2">
+                        <button type="button" class="btn btn-secondary" (click)="backToStep1()" [disabled]="importLoading">
+                            <i class="fa-solid fa-arrow-left me-1"></i>Quay lại
+                        </button>
+                        <button id="btn-submit-import" type="button" class="btn btn-primary"
+                                (click)="submitImport()" [disabled]="importLoading">
+                            <span *ngIf="importLoading" class="spinner-border spinner-border-sm me-1"></span>
+                            <i *ngIf="!importLoading" class="fa-solid fa-upload me-1"></i>
+                            {{ 'ImportNow' | localize }}
+                        </button>
+                    </ng-container>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Batch Detail Modal ── -->
+    <div id="batch-detail-modal-backdrop"
+         class="modal fade show d-block"
+         tabindex="-1"
+         *ngIf="showDetailModal && detailBatch"
+         style="background:rgba(0,0,0,0.45)">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fa-solid fa-layer-group me-2"></i>
+                        {{ detailBatch.batchCode }}
+                    </h5>
+                    <button type="button" class="btn-close" (click)="closeDetailModal()"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <!-- Batch info grid -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="text-muted fs-7">{{ 'Provider' | localize }}</label>
+                            <div class="fw-semibold">{{ detailBatch.providerName }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="text-muted fs-7">{{ 'CardType' | localize }}</label>
+                            <div class="fw-semibold">{{ detailBatch.goodsName }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="text-muted fs-7">{{ 'Status' | localize }}</label>
+                            <div>
+                                <span class="badge"
+                                    [ngClass]="{
+                                        'badge-secondary': detailBatch.status === 0,
+                                        'badge-primary':   detailBatch.status === 1,
+                                        'badge-success':   detailBatch.status === 2,
+                                        'badge-danger':    detailBatch.status === 3
+                                    }">
+                                    {{ ['Nháp','Đã xác nhận','Đã nhập kho','Đã hủy'][detailBatch.status] }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="text-muted fs-7">{{ 'SerialRange' | localize }}</label>
+                            <div><code>{{ detailBatch.serialFrom }}</code> &rarr; <code>{{ detailBatch.serialTo }}</code></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="text-muted fs-7">{{ 'TotalQuantity' | localize }}</label>
+                            <div class="fw-semibold">{{ detailBatch.totalQuantity | number }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="text-muted fs-7">{{ 'CreatedDate' | localize }}</label>
+                            <div>{{ detailBatch.createdAt | luxonFormat:'dd/MM/yyyy HH:mm' }}</div>
+                        </div>
+                        <div class="col-md-4" *ngIf="detailBatch.createdByName">
+                            <label class="text-muted fs-7">{{ 'CreatedBy' | localize }}</label>
+                            <div>{{ detailBatch.createdByName }}</div>
+                        </div>
+                        <div class="col-md-8" *ngIf="detailBatch.note">
+                            <label class="text-muted fs-7">{{ 'Note' | localize }}</label>
+                            <div>{{ detailBatch.note }}</div>
+                        </div>
+                    </div>
+
+                    <hr class="my-3">
+
+                    <!-- Stock status filter tabs -->
+                    <div class="d-flex gap-2 mb-3">
+                        <button class="btn btn-sm"
+                            [ngClass]="detailCardStockFilter === null ? 'btn-primary' : 'btn-outline-secondary'"
+                            (click)="filterDetailCards(null)">
+                            {{ 'All' | localize }}
+                        </button>
+                        <button class="btn btn-sm"
+                            [ngClass]="detailCardStockFilter === 1 ? 'btn-success' : 'btn-outline-secondary'"
+                            (click)="filterDetailCards(1)">Trong kho</button>
+                        <button class="btn btn-sm"
+                            [ngClass]="detailCardStockFilter === 3 ? 'btn-primary' : 'btn-outline-secondary'"
+                            (click)="filterDetailCards(3)">Đã phân phối</button>
+                        <button class="btn btn-sm"
+                            [ngClass]="detailCardStockFilter === 9 ? 'btn-secondary' : 'btn-outline-secondary'"
+                            (click)="filterDetailCards(9)">Đã thu hồi</button>
+                    </div>
+
+                    <!-- Cards table -->
+                    <common-table #detailCardTable [options]="detailCardTableOptions"></common-table>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" (click)="closeDetailModal()">
+                        {{ 'Close' | localize }}
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
